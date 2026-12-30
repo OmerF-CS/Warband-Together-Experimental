@@ -1,6 +1,8 @@
-# Experimental X1
+# Warband Together: No Limit (X1)
 
 X1 uses the v66 packet layout. The HELLO module ID and the save header version are both 6601. The wire protocol stays at 66. Steam discovery requires WARBAND_COOP_X1 and version x1. LAN discovery uses X1-specific request and reply markers. The launcher requires manifest channel experimental. Stable v66 saves, manifests and sessions are incompatible.
+
+The [remote tavern test](UZAK_HAN.md) uses isolated Steam message channels 910, 911 and 3871. It leaves the X1 game protocol unchanged.
 
 The local launcher listens on port 7388. Campaign and scene ports remain unchanged. Older examples below describe the inherited v66 design.
 

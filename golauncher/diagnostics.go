@@ -167,7 +167,7 @@ func (a *App) serveDiagnostics(w http.ResponseWriter, r *http.Request) {
 	if role == "" {
 		role = "not selected"
 	}
-	fmt.Fprintf(w, "Warband Together Experimental X1 %s\nProtocol: %s\nReport ID: %s\nSession: %s\nReport UTC: %s\nRole: %s\nCampaign running: %t\nGame running: %t\n",
+	fmt.Fprintf(w, "Warband Together: No Limit %s\nProtocol: %s\nReport ID: %s\nSession: %s\nReport UTC: %s\nRole: %s\nCampaign running: %t\nGame running: %t\n",
 		appVersion, versionTag, newDiagnosticID(), id, time.Now().UTC().Format(time.RFC3339), role, campaign, client)
 	fmt.Fprintln(w, "\nCurrent launcher session")
 	if len(recent) == 0 {

@@ -70,7 +70,7 @@ func TestExperimentalX1IdentityPortsAndUI(t *testing.T) {
 	if settingsFolderName != "WarbandCoopCampaignX" {
 		t.Fatalf("settingsFolderName = %q", settingsFolderName)
 	}
-	if desktopShortcutName != "Warband Together Experimental X1.lnk" {
+	if desktopShortcutName != "Warband Together No Limit.lnk" {
 		t.Fatalf("desktopShortcutName = %q", desktopShortcutName)
 	}
 	if campaignLogFile != "coopx_campaign_server.log" || battleLogFile(0) != "coopx_battle_0.log" || clientLogFile != "rgl_coopx_log.txt" || battleServerName(0) != "CoopBattleX0" {
@@ -102,12 +102,12 @@ func TestExperimentalX1IdentityPortsAndUI(t *testing.T) {
 		}
 	}
 
-	// UI HTML and all 9 locales must carry the Experimental X1 title.
+	// UI HTML and all 9 locales must carry the No Limit display title.
 	page, err := uiFS.ReadFile("ui/index.html")
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"<title>Warband Together Experimental X1</title>", `<h1 data-t="title">Warband Together Experimental X1</h1>`} {
+	for _, want := range []string{"<title>Warband Together: No Limit</title>", `<h1 data-t="title">Warband Together: No Limit</h1>`} {
 		if !strings.Contains(string(page), want) {
 			t.Fatalf("ui/index.html missing %q", want)
 		}
@@ -121,7 +121,7 @@ func TestExperimentalX1IdentityPortsAndUI(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, lang := range append([]string{"pt"}, gameLanguages...) {
-		if got := texts[lang]["title"]; got != "Warband Together Experimental X1" {
+		if got := texts[lang]["title"]; got != "Warband Together: No Limit" {
 			t.Fatalf("ui/strings.json[%s].title = %q", lang, got)
 		}
 	}
@@ -644,7 +644,7 @@ func TestIsolatedPathsStorageLogsAndBattleConfigs(t *testing.T) {
 	if got := rec.Header().Get("Content-Disposition"); !strings.Contains(got, "warband-coopx-incident.txt") {
 		t.Fatalf("Content-Disposition = %q", got)
 	}
-	if got := rec.Body.String(); !strings.HasPrefix(got, "Warband Together Experimental X1 X1\nProtocol: x1\n") {
+	if got := rec.Body.String(); !strings.HasPrefix(got, "Warband Together: No Limit X1\nProtocol: x1\n") {
 		t.Fatalf("diagnostics header = %q", got[:min(len(got), 120)])
 	}
 }

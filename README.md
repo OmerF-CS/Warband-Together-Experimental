@@ -1,9 +1,10 @@
-# Warband Together Experimental X1
+# Warband Together: No Limit (Experimental X1)
 
 X1 is a separate experimental build based on [Warband Together v66](https://github.com/OmerF-CS/Warband-Together/commit/44f0d1a6b8503072c7161f6657ec280c2f6f4b83). It has its own module, launcher, saves, lobby discovery and local build. No Experimental Steam Workshop item has been published.
 
-**Start a new X1 world.** Do not copy stable saves or install over the stable module. X1 keeps the 16-player limit, the Native world simulation and the host's scene servers. The 32–64 workloads are simulations. Hosting scenes on guests is future work.
+**Start a new X1 world.** Do not copy stable saves or install over the stable module. X1 keeps the 16-player limit, the Native world simulation and the host's scene servers. The 32–64 workloads are simulations. The remote tavern experiment runs separately in a private WSE2 test harness. Normal worlds still host all scenes locally.
 
+- [Remote tavern experiment and measurements (Turkish)](docs/UZAK_HAN.md)
 - [X1 test report (Turkish)](docs/X1_TEST_RAPORU.md)
 - [Inherited controls](docs/CONTROLS_AND_FEATURES.md)
 - [Protocol and X1 identity](docs/PROTOCOL.md)

@@ -29,7 +29,7 @@ const campaignSaveVersion = 6601
 const (
 	launcherExeName        = "CoopCampaignXLauncher.exe"
 	settingsFolderName     = "WarbandCoopCampaignX"
-	desktopShortcutName    = "Warband Together Experimental X1.lnk"
+	desktopShortcutName    = "Warband Together No Limit.lnk"
 	protocolVersion        = 66
 	manifestChannel        = "experimental"
 	campaignLogFile        = "coopx_campaign_server.log"

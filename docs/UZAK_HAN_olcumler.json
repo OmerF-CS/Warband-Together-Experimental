@@ -1,0 +1,78 @@
+{
+  "transport": "simulatedSteam",
+  "simulated_rtt_ms": 80,
+  "physical_computers": 1,
+  "game_clients": 0,
+  "scene": "town_6_tavern",
+  "samples": [
+    {
+      "run": "local-dev",
+      "host": {
+        "role": "host",
+        "playable_ms": null,
+        "host_start_to_ready_ms": 3333.9,
+        "campaign_cpu_ms": 187.5,
+        "host_start_to_campaign_ack_ms": 3535.6,
+        "host_start_to_route_ms": 3536.6,
+        "save_verified": true,
+        "released": true
+      },
+      "guest": {
+        "role": "guest",
+        "playable_ms": null,
+        "scene_start_to_ready_ms": 3233.8,
+        "scene_cpu_ms": 156.2,
+        "working_set_bytes": 162643968,
+        "peak_bytes": 202678272,
+        "released": true
+      }
+    },
+    {
+      "run": "drop-dev",
+      "host": {
+        "role": "host",
+        "playable_ms": null,
+        "host_start_to_ready_ms": 3734.5,
+        "campaign_cpu_ms": 171.9,
+        "host_start_to_campaign_ack_ms": 3869.7,
+        "host_start_to_route_ms": 3870.3,
+        "link_lost": true,
+        "save_verified": true,
+        "released": true
+      },
+      "guest": {
+        "role": "guest",
+        "playable_ms": null,
+        "scene_start_to_ready_ms": 3635.7,
+        "scene_cpu_ms": 171.9,
+        "working_set_bytes": 167882752,
+        "peak_bytes": 202788864,
+        "link_lost": true,
+        "released": true
+      }
+    },
+    {
+      "run": "local-final",
+      "host": {
+        "role": "host",
+        "playable_ms": null,
+        "host_start_to_ready_ms": 3370.8,
+        "campaign_cpu_ms": 171.9,
+        "host_start_to_campaign_ack_ms": 3527.9,
+        "host_start_to_route_ms": 3528.3,
+        "save_verified": true,
+        "released": true
+      },
+      "guest": {
+        "role": "guest",
+        "playable_ms": null,
+        "scene_start_to_ready_ms": 3251.4,
+        "scene_cpu_ms": 187.5,
+        "working_set_bytes": 168091648,
+        "peak_bytes": 202883072,
+        "released": true
+      }
+    }
+  ],
+  "final_archive_sha256": "f1b7dd2a3f93834abd9be2d6bdbfed992483b0f1e26befa16565445c3c46495d"
+}

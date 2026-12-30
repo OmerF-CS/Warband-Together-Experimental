@@ -128,7 +128,7 @@ def archive(output, stage, inputs, seed_hash):
                 "variable_seed_sha256": seed_hash, "files": payload, "compatibility_id": compatibility_id(payload)}
     manifest_path = output / "build-manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    target = stage / "WarbandTogether-Experimental-X1.zip"
+    target = stage / "WarbandTogether-No-Limit-X1.zip"
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as package:
         for name in sorted([*payload, manifest_path.name]):
             package.writestr(zipfile.ZipInfo(name), (output / name).read_bytes(), zipfile.ZIP_DEFLATED)
