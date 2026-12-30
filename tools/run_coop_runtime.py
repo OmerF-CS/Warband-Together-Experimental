@@ -19,7 +19,7 @@ import statistics
 import subprocess
 import time
 
-from test_coop_ipc import LuaIPC, ROOT
+from test_coop_ipc import LuaIPC, ROOT, WARBAND
 
 
 def wait_for(fn, timeout, message):
@@ -63,8 +63,12 @@ def unused_port(after=35000):
         with closing(socket.socket(socket.AF_INET, socket.SOCK_DGRAM)) as udp, \
              closing(socket.socket(socket.AF_INET, socket.SOCK_STREAM)) as tcp:
             try:
-                udp.bind(("127.0.0.1", port))
-                tcp.bind(("127.0.0.1", port))
+                # Dedicated WSE2 listens on all interfaces. A loopback-only
+                # probe on Windows can miss an existing wildcard binding.
+                for probe in (udp, tcp):
+                    if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+                        probe.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+                    probe.bind(("0.0.0.0", port))
                 return port
             except OSError:
                 continue
@@ -94,7 +98,7 @@ def launch(stack, runtime, module_name, server, executable, port, index=None, lo
     script = (server / script_name).read_text(encoding="utf-8")
     script = re.sub(r"(?m)^set_port .*$", f"set_port {port}", script)
     if index is not None:
-        script = re.sub(r"(?m)^set_server_name .*$", f"set_server_name CoopBattle{index}", script)
+        script = re.sub(r"(?m)^set_server_name .*$", f"set_server_name CoopBattleX{index}", script)
     if index is None:
         config = re.sub(r"(?m)^\[Coop\]\r?$", "[Coop]\nsave_slot=9\n" + ("test_world=1\ntest_uids=123" if test_world else "test_world=0"), config)
     if mission:
@@ -116,7 +120,7 @@ def launch(stack, runtime, module_name, server, executable, port, index=None, lo
     startup = None
     creation = subprocess.CREATE_NO_WINDOW
     if console_tick:
-        launcher = server.parent / "CoopCampaignLauncher.exe"
+        launcher = server.parent / "CoopCampaignXLauncher.exe"
         if not launcher.is_file():
             raise RuntimeError("The isolated campaign requires the current console tick helper.")
         startup = subprocess.STARTUPINFO()
@@ -128,8 +132,11 @@ def launch(stack, runtime, module_name, server, executable, port, index=None, lo
     stack.callback(stop, process)
     if console_tick:
         log = runtime / "Logs" / (log_name + ".log")
-        wait_for(lambda: log.is_file() and "[COOP] HAZIR:" in log.read_text(encoding="utf-8", errors="replace"),
-                 65, "Campaign did not initialize its world before console attachment.")
+        def campaign_ready():
+            if process.poll() is not None:
+                raise RuntimeError(f"Isolated campaign exited before READY on port {port}. See {log}")
+            return log.is_file() and "[COOP] HAZIR:" in log.read_text(encoding="utf-8", errors="replace")
+        wait_for(campaign_ready, 65, "Campaign did not initialize its world before console attachment.")
         helper_log = stack.enter_context((fixture_dir / (log_name + ".tick.stdout")).open("wb"))
         helper = subprocess.Popen([launcher, "--campaign-tick-helper", str(process.pid)],
                                   stdout=helper_log, stderr=subprocess.STDOUT,
@@ -144,8 +151,8 @@ def launch(stack, runtime, module_name, server, executable, port, index=None, lo
 
 
 def stage_runtime(output, runtime):
-    installed = ROOT.parent
-    module_name = "CoopSmoke" + datetime.now().strftime("%m%d%H%M%S%f")
+    installed = WARBAND
+    module_name = "CoopXSmoke" + datetime.now().strftime("%m%d%H%M%S%f")
     modules = runtime / "Modules"
     module = modules / module_name
     shutil.copytree(output, module)
@@ -180,6 +187,8 @@ def verify_module(output):
     if build not in output.parents or not (output / "build-manifest.json").is_file():
         raise RuntimeError("Select a manifested module beneath this repository's build directory.")
     manifest = json.loads((output / "build-manifest.json").read_text(encoding="utf-8"))
+    if manifest.get("channel") != "experimental":
+        raise RuntimeError("Expected an Experimental build.")
     for name, digest in manifest["files"].items():
         path = (output / name).resolve()
         if output not in path.parents or hashlib.sha256(path.read_bytes()).hexdigest() != digest:

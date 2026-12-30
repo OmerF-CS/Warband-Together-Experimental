@@ -1,3 +1,9 @@
+# Experimental X1
+
+X1 uses the v66 packet layout. The HELLO module ID and the save header version are both 6601. The wire protocol stays at 66. Steam discovery requires WARBAND_COOP_X1 and version x1. LAN discovery uses X1-specific request and reply markers. The launcher requires manifest channel experimental. Stable v66 saves, manifests and sessions are incompatible.
+
+The local launcher listens on port 7388. Campaign and scene ports remain unchanged. Older examples below describe the inherited v66 design.
+
 # Warband Co-op Campaign — Ağ Protokolü
 
 Bu belge, `module_coop_constants.py` içindeki bütün ağ mesaj numaralarının tek doğrulanmış kaynağıdır.
@@ -152,7 +158,7 @@ Native menüler değiştirilmez. Oyuncu menüyü kendi oyununda Native gibi kull
 | 232 | `coop_ev_btl_c2s_retreat` | Oyuncu → Savaş Sunucusu | (sadece koruma baytı) | Oyuncu `Tab` ile savaştan çekilme / biten savaştan ayrılma isteği yollar. Savaş sürüyorsa birliği de çıkar, 230 kampanyaya bildirildikten sonra gelir (v26). |
 | 233 | `coop_ev_btl_c2s_order` | Oyuncu → Savaş Sunucusu | (v26: yalnız `native_orders=0` iken gönderilir) `order` (4: `0=Hücum`, `1=Burada Dur`, `2=Beni Takip Et`) | Oyuncu kendi partisindeki birliklere `F1/F2/F3` emri gönderir. |
 
-#### Sunucular Arası WSE2 `lsqlite3` WAL IPC (`%storage%/coop_battle_ipc.db` → `WSE\CoopCampaign\coop_battle_ipc.db`)
+#### Sunucular Arası WSE2 `lsqlite3` WAL IPC (`%storage%/coop_battle_ipc.db` → `WSE\CoopCampaignX\coop_battle_ipc.db`)
 > Not: WSE2 1.1.5.8'de `LuaSocket` normal mod Lua ortamına kapalıdır (yalnızca dahili `mobDebug` hata ayıklayıcısına açıktır); resmi ve sanal alandan onaylı `lsqlite3` WAL (eşzamanlı okuma/yazma, `busy_timeout=50ms`) kullanılır.
 - `slots(slot, busy, battle_id, heartbeat)`: Savaş sunucuları saniyede bir `heartbeat` yazar (`os.time()`). 10 sn kalp atışı gelmeyen meşgul slot `CRASH` sayılır ve kampanya partileri kayıpsız serbest bırakılır.
 - `START` (`cmd=1`, Kampanya → `battle_<slot>`): `coop_battle_<slot>` WSE2 sözlük dosyasını (INI) yükle ve savaşı başlat.
@@ -380,7 +386,7 @@ Mesaj biçimleri değişmedi, anlamlar değişti. v38 ile bağlanmaz.
 
 - 125 oyuncular arası menüde seçenek 0 artık selam değil, "Sen önden git, seninle geleyim". Sunucu konuşmayı bitirir, seçenin birliğine `ai_bhvr_escort_party` verir ve arkadaşının birliğini 2030 yuvasında (+1) tutar. Oyuncunun kendi emri, arkadaşının çıkması veya esir düşmesi takibi bitirir.
 - 236 sahne işlemi 11 (7-10 arenanın): gizli sandık. Sahne sunucusu oyuncunun sandığa 250 cm'den yakın olduğunu doğrular. Kampanya, 2031 yuvasındaki bit ile her karaktere bir kez verir. SOCIAL sonucu: değer 1-3 sandık, 10 boş, 11 çantada yer yok.
-- Yuva numarası 0-11 (12 sahne sunucusu, UDP 7241-7263). Kağıt üstünde çözülen savaşın yuvası 12. Kampanya sunucusu gereken sunucu sayısını `WSE/CoopCampaign/coop_scene_pool.txt` dosyasına yazar, başlatıcı eksikleri açar.
+- Yuva numarası 0-11 (12 sahne sunucusu, UDP 7241-7263). Kağıt üstünde çözülen savaşın yuvası 12. Kampanya sunucusu gereken sunucu sayısını `WSE/CoopCampaignX/coop_scene_pool.txt` dosyasına yazar, başlatıcı eksikleri açar.
 - Oyuncuya gelen posta türü 5: köy yağmalanıyor.
 - 139 C2S_CHAT (Oyuncu → Sunucu): tür (4), yazı (str). Tür 0 yazı (en çok 160 bayt), tür 1 "yanıma gel" (yazı boş). İki ileti arası en az 700 ms.
 - 255 S2C_CHAT (Sunucu → Oyuncu): tür (4), gönderenin adı (str), yazı ya da gönderene en yakın yer (str). Yalnız haritadaki oyunculara gider.

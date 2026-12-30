@@ -11058,10 +11058,11 @@ class FieldTests(unittest.TestCase):
     def test_battle_protocol_places_agree(self):
         import io
         go = os.path.join(ROOT, "golauncher")
-        for name, key in (("steam.go", "versionTag"), ("main.go", "appVersion")):
+        self.assertEqual((6601, 66), (coop_mod_version, coop_protocol_version))
+        for name, key, version in (("steam.go", "versionTag", "x1"), ("main.go", "appVersion", "X1")):
             with io.open(os.path.join(go, name), encoding="utf-8") as source:
                 text = source.read()
-            self.assertRegexpMatches(text, r'%s\s*=\s*"v%d"' % (key, coop_protocol_version))
+            self.assertRegexpMatches(text, r'%s\s*=\s*"%s"' % (key, version))
 
 
 class WarSceneTests(unittest.TestCase):

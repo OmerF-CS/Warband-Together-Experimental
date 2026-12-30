@@ -18,7 +18,7 @@ import make_languages
 GAME_LANGUAGES = make_languages.LANGUAGES
 
 ROOT = Path(__file__).resolve().parents[1]
-WARBAND = ROOT.parent
+WARBAND = Path(os.environ.get("WARBAND_DIR", ROOT.parent)).resolve()
 MODULE = ROOT / "module_system"
 
 
@@ -50,7 +50,7 @@ def go_validation(stage=None):
     run(["go", "vet", "-unsafeptr=false", "./..."], env=env, cwd=source)
     if stage:
         run(["go", "build", "-trimpath", "-ldflags=-H=windowsgui",
-             "-o", stage / "CoopCampaignLauncher.exe", "."], env=env, cwd=source)
+             "-o", stage / "CoopCampaignXLauncher.exe", "."], env=env, cwd=source)
 
 
 def checksums(root, include):
@@ -59,6 +59,8 @@ def checksums(root, include):
 
 
 def build(stage, compiler, prepare=None, variable_seed=None):
+    if (ROOT / "build").resolve() not in stage.resolve().parents:
+        raise RuntimeError("Build outside private staging directory")
     scratch = stage / "module_system"
     output = stage / "module"
     scratch.mkdir()
@@ -67,8 +69,10 @@ def build(stage, compiler, prepare=None, variable_seed=None):
         if file.is_file() and file.suffix in (".bat", ".py", ".txt"):
             shutil.copyfile(file, scratch / file.name)
     # Maintain the global-variable indexes of the actual upgrade target.
-    seed = variable_seed or (WARBAND / "Modules/CoopCampaign/variables.txt")
-    if seed.is_file():
+    seed = variable_seed or (MODULE / "variables.txt")
+    if not seed.is_file():
+        raise RuntimeError("Missing variable seed")
+    if variable_seed:
         shutil.copyfile(seed, scratch / "variables.txt")
     seed_contents = (scratch / "variables.txt").read_bytes()
     (scratch / "module_info.py").write_text(
@@ -113,17 +117,18 @@ def compatibility_id(files):
 def archive(output, stage, inputs, seed_hash):
     protocol = re.search(r"^coop_protocol_version\s*=\s*(\d+)",
                          (MODULE / "module_coop_constants.py").read_text(encoding="utf-8"), re.M)
-    launcher_protocol = re.search(r'versionTag\s*=\s*"v(\d+)"',
-                                  (ROOT / "golauncher/steam.go").read_text(encoding="utf-8"))
-    if not protocol or not launcher_protocol or protocol[1] != launcher_protocol[1]:
-        raise RuntimeError("Module System and Go lobby protocol versions differ.")
+    steam = (ROOT / "golauncher/steam.go").read_text(encoding="utf-8")
+    go_code = (ROOT / "golauncher/files.go").read_text(encoding="utf-8")
+    go_protocol = re.search(r'protocolVersion\s*=\s*(\d+)', go_code)
+    if not go_protocol or not protocol or go_protocol[1] != protocol[1] or not re.search(r'versionTag\s*=\s*"x1"', steam):
+        raise RuntimeError("Expected X1 lobby and protocol 66.")
     payload = checksums(output, lambda f: f.name not in {"build-manifest.json", "tag_uses.txt", "variable_uses.txt"})
     validate_layout(output, payload)
-    manifest = {"protocol": int(protocol[1]), "source_sha256": inputs,
+    manifest = {"channel": "experimental", "protocol": int(protocol[1]), "source_sha256": inputs,
                 "variable_seed_sha256": seed_hash, "files": payload, "compatibility_id": compatibility_id(payload)}
     manifest_path = output / "build-manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    target = stage / "WarbandTogether-Workshop-candidate.zip"
+    target = stage / "WarbandTogether-Experimental-X1.zip"
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as package:
         for name in sorted([*payload, manifest_path.name]):
             package.writestr(zipfile.ZipInfo(name), (output / name).read_bytes(), zipfile.ZIP_DEFLATED)
@@ -146,7 +151,7 @@ def validate_layout(output, payload):
         versions = re.findall(rf"(?m)^[ \t]*{key}[ \t]*=[ \t]*(\d+)[ \t]*(?:#[^\n]*)?$", ini)
         if not save_version or versions != [save_version[1]]:
             raise RuntimeError(f"Launcher and module save versions differ: {key}")
-    required = {"CoopCampaignLauncher.exe", "mission_templates.txt", "module.ini", "module_config.ini",
+    required = {"CoopCampaignXLauncher.exe", "mission_templates.txt", "module.ini", "module_config.ini",
                 "scripts.txt", "variables.txt", "map.txt", "lua/main.lua", "lua/coop/battle_ipc.lua", "lua/coop/text.lua",
                 "server/campaign.txt", "server/server_config.ini", "server/battle_0.txt",
                 "server/battle_config_0.ini", "server/migrations/001_v17_fsm_txlog.sql",
@@ -165,7 +170,7 @@ def validate_layout(output, payload):
                 if parts and parts[0] in {"set_pass", "set_pass_admin", "set_server_password"}:
                     if parts[1:] not in ([], ["DEGISTIR"]):
                         raise RuntimeError(f"Non-placeholder server credential in {name}")
-    if b"FRAME-PROBE" in (output / "quick_strings.txt").read_bytes():
+    if any(tag in (output / "quick_strings.txt").read_bytes() for tag in (b"FRAME-PROBE", b"X1-PROBE", b"COOP-RUNTIME")):
         raise RuntimeError("Test-only frame instrumentation in Workshop payload.")
     validate_localizations(output)
 
@@ -269,6 +274,9 @@ def main():
         raise RuntimeError("Source changed during validation; build another candidate.")
     if args.mode == "all":
         archive(output, stage, inputs, seed_hash)
+        run(["go", "test", "-count=1", "-run", "^TestX1StagedInstallation$", "."],
+            env=dict(os.environ, X1_STAGED_MODULE=str(output), GOTOOLCHAIN="local", GOPROXY="off"),
+            cwd=ROOT / "golauncher")
         if args.with_runtime:
             python_test("run_coop_runtime.py", str(output), "--rounds", str(args.rounds))
     print("Live multiplayer and legacy save acceptance are separate release gates.")

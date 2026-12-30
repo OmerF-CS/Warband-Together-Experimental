@@ -296,7 +296,7 @@ func writeLines(out io.Writer, m *masker, lines []string) {
 }
 
 const (
-	oldLogDir      = "eski"
+	oldLogDir      = "eski_coopx"
 	oldLogSessions = 10
 )
 
@@ -306,7 +306,7 @@ func prepareServerLogs(root string) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	probe, err := os.CreateTemp(dir, ".coop-write-*")
+	probe, err := os.CreateTemp(dir, ".coopx-write-*")
 	if err != nil {
 		return err
 	}
@@ -340,9 +340,9 @@ func archiveLogs(root string, now time.Time, log func(string), names ...string) 
 			log("[GUNLUK] " + name + " tasinamadi: " + err.Error())
 		}
 	}
-	kinds := []string{"coop_campaign_server.log"}
+	kinds := []string{campaignLogFile}
 	for slot := 0; slot < battleSlots; slot++ {
-		kinds = append(kinds, fmt.Sprintf("coop_battle_%d.log", slot))
+		kinds = append(kinds, battleLogFile(slot))
 	}
 	for _, kind := range kinds {
 		old, _ := filepath.Glob(filepath.Join(dir, "????-??-??_??.??.??_"+kind))
@@ -415,9 +415,9 @@ func writeSessionLogs(out io.Writer, root, persona string, host, metricsOnly boo
 	m := &masker{root: root}
 	var logs []source
 	seen := map[[32]byte]bool{}
-	patterns := []string{filepath.Join(root, "rgl_log.txt"), filepath.Join(root, "Logs", "rgl_log_*.txt")}
+	patterns := []string{filepath.Join(root, clientLogFile), filepath.Join(root, "Logs", clientLogGlob)}
 	if host {
-		patterns = append(patterns, filepath.Join(root, "Logs", "coop_campaign_server*"), filepath.Join(root, "Logs", "coop_battle_*"),
+		patterns = append(patterns, filepath.Join(root, "Logs", campaignLogPrefix+"*"), filepath.Join(root, "Logs", battleLogPrefix+"*"),
 			filepath.Join(root, "Logs", oldLogDir, "*.log"))
 	}
 	for _, pattern := range patterns {
@@ -473,9 +473,9 @@ func writeSessionLogs(out io.Writer, root, persona string, host, metricsOnly boo
 		}
 		if metricsOnly {
 			kind := "client"
-			if strings.Contains(log.name, "coop_campaign_server") {
+			if strings.Contains(log.name, campaignLogPrefix) {
 				kind = "campaign"
-			} else if strings.Contains(log.name, "coop_battle_") {
+			} else if strings.Contains(log.name, battleLogPrefix) {
 				kind = "worker"
 			}
 			fmt.Fprintf(out, "\n== %s %d ==\n", kind, i+1)

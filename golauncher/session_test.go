@@ -82,13 +82,13 @@ func TestReportContainsOnlyThisSessionAndHidesPeople(t *testing.T) {
 		crashed = append(crashed, fmt.Sprintf("14:16:%02d - SCRIPT ERROR: Invalid Party ID: %d", i%60, i))
 	}
 	crashed = append(crashed, "14:19:09 - EXCEPTION_ACCESS_VIOLATION (0xC0000005)", "14:19:09 - - 0x7FF6 server.exe+0x140085B90")
-	write(filepath.Join(logs, "coop_campaign_server_19.12.2026_14.19.09_crash.txt"), "14:19:10", crashed...)
-	write(filepath.Join(logs, "coop_campaign_server.log"), "14:25:00", "14:19:30 - [COOP] HAZIR: kurtarma sonrasi", "14:25:00 - [COOP] KAYIT: x")
-	write(filepath.Join(logs, "coop_battle_0.log"), "14:20:00", "14:20:00 - Starting map multi_scene_7")
-	write(filepath.Join(logs, "coop_battle_0_copy.log"), "14:20:00", "14:20:00 - Starting map multi_scene_7")
-	write(filepath.Join(logs, "coop_campaign_server_18.12.2026_22.35.06_crash.txt"), "12:00:00", "14:16:00 - [COOP] dunku cokme")
-	write(filepath.Join(root, "rgl_log.txt"), "14:25:10", "14:15:00 - Launching game...", "14:15:01 - Loading textures")
-	write(filepath.Join(root, "appdata", "WarbandCoopCampaign", "launcher.log"), "14:25:20",
+	write(filepath.Join(logs, "coopx_campaign_server_19.12.2026_14.19.09_crash.txt"), "14:19:10", crashed...)
+	write(filepath.Join(logs, campaignLogFile), "14:25:00", "14:19:30 - [COOP] HAZIR: kurtarma sonrasi", "14:25:00 - [COOP] KAYIT: x")
+	write(filepath.Join(logs, battleLogFile(0)), "14:20:00", "14:20:00 - Starting map multi_scene_7")
+	write(filepath.Join(logs, "coopx_battle_0_copy.log"), "14:20:00", "14:20:00 - Starting map multi_scene_7")
+	write(filepath.Join(logs, "coopx_campaign_server_18.12.2026_22.35.06_crash.txt"), "12:00:00", "14:16:00 - [COOP] dunku cokme")
+	write(filepath.Join(root, clientLogFile), "14:25:10", "14:15:00 - Launching game...", "14:15:01 - Loading textures")
+	write(filepath.Join(root, "appdata", settingsFolderName, "launcher.log"), "14:25:20",
 		"[14:16:00] tarihsiz eski satir", "[2026-12-18 14:16:00] dunku satir",
 		"[2026-12-19 14:16:00] [AUTH] Oyuncu dogrulandi: 76561198000000001", "[2026-12-19 14:17:00] yol "+root+`\x C:\Users\Ahmet Can\AppData`)
 
@@ -114,7 +114,7 @@ func TestReportContainsOnlyThisSessionAndHidesPeople(t *testing.T) {
 	if strings.Index(body, "EXCEPTION_ACCESS") > strings.Index(body, "kurtarma sonrasi") {
 		t.Error("logs are not in time order")
 	}
-	if got := w.Header().Get("Content-Disposition"); !strings.Contains(got, "warband-coop-rapor-host-20261219-1414.txt") {
+	if got := w.Header().Get("Content-Disposition"); !strings.Contains(got, "warband-coopx-rapor-host-20261219-1414.txt") {
 		t.Error(got)
 	}
 	if t.Failed() {
@@ -140,7 +140,7 @@ func TestPrepareServerLogs(t *testing.T) {
 	if entries, err := os.ReadDir(dir); err != nil || len(entries) != 0 {
 		t.Fatalf("fresh Logs: %v %v", entries, err)
 	}
-	path := filepath.Join(dir, "coop_campaign_server.log")
+	path := filepath.Join(dir, campaignLogFile)
 	if err := os.WriteFile(path, []byte("previous"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -163,13 +163,13 @@ func TestOldServerLogsAreKept(t *testing.T) {
 	root := t.TempDir()
 	logs := filepath.Join(root, "Logs")
 	os.MkdirAll(logs, 0o755)
-	name := "coop_campaign_server.log"
+	name := campaignLogFile
 	start := time.Date(2026, 12, 20, 15, 0, 0, 0, time.Local)
 	for i := 0; i < oldLogSessions+3; i++ {
 		when := start.Add(time.Duration(i) * time.Minute)
 		os.WriteFile(filepath.Join(logs, name), []byte(fmt.Sprintf("oda %d", i)), 0o644)
 		os.Chtimes(filepath.Join(logs, name), when, when)
-		archiveLogs(root, when.Add(time.Second), func(s string) { t.Error(s) }, name, "coop_battle_0.log")
+		archiveLogs(root, when.Add(time.Second), func(s string) { t.Error(s) }, name, battleLogFile(0))
 	}
 	if _, err := os.Stat(filepath.Join(logs, name)); !os.IsNotExist(err) {
 		t.Error("the old log is still in the way")

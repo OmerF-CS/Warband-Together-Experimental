@@ -5,6 +5,7 @@ engine path expansion are covered separately by the runtime smoke test.
 Pool requests are written beside the temporary database via a host callback.
 """
 import ctypes as C
+import os
 from contextlib import closing
 from pathlib import Path
 import sqlite3
@@ -15,7 +16,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "module_files/lua/coop/battle_ipc.lua"
-LUA_DLL = ROOT.parent / "lua5164.dll"
+WARBAND = Path(os.environ.get("WARBAND_DIR", ROOT.parent)).resolve()
+LUA_DLL = WARBAND / "lua5164.dll"
 CALLBACK = C.CFUNCTYPE(C.c_int, C.c_void_p)
 OK, ERROR, ROW, DONE = 0, 1, 100, 101
 
@@ -373,9 +375,12 @@ class IPCTests(unittest.TestCase):
         app = (ROOT / "golauncher/app.go").read_text(encoding="utf-8")
         def number(source, key):
             return int(re.search(r"\b" + key + r'\s*=\s*"?v?(\d+)', source)[1])
-        self.assertEqual(number(constants, "coop_protocol_version"), number(go, "versionTag"))
+        self.assertEqual(number(constants, "coop_protocol_version"), 66)
+        self.assertEqual(number(constants, "coop_mod_version"), 6601)
+        self.assertRegex(go, r'versionTag\s*=\s*"x1"')
+        self.assertRegex(go, r'lobbyTagVal\s*=\s*"WARBAND_COOP_X1"')
         main = (ROOT / "golauncher/main.go").read_text(encoding="utf-8")
-        self.assertEqual(number(constants, "coop_protocol_version"), number(main, "appVersion"))
+        self.assertRegex(main, r'appVersion\s*=\s*"X1"')
         self.assertEqual(number(constants, "coop_battle_max_slots"), number(app, "battleSlots"))
         self.assertEqual(number(constants, "coop_battle_max_slots"), number(lua, "MAX_SLOTS"))
         for cmd, value in re.findall(r"^coop_ipc_cmd_(\w+)\s*=\s*(\d+)", constants, re.M):

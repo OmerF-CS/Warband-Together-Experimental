@@ -1,0 +1,449 @@
+{
+  "scope": "X1 WSE2 synthetic party position writes, no clients",
+  "rounds": [
+    [
+      {
+        "parties": 0,
+        "moves": 0,
+        "seconds": 12.986,
+        "cpu_one_core_pct": 6.14,
+        "working_set_mib": 150.14,
+        "peak_sample_mib": 150.87,
+        "ticks": 490,
+        "max_script_ms": 24,
+        "max_interval_ms": 142,
+        "clock_delta": 3908,
+        "verified_save_ms": 141,
+        "save_bytes": 4002405,
+        "save_version": 6601
+      },
+      {
+        "parties": 16,
+        "moves": 976,
+        "seconds": 13.013,
+        "cpu_one_core_pct": 5.28,
+        "working_set_mib": 150.97,
+        "peak_sample_mib": 151.05,
+        "ticks": 452,
+        "max_script_ms": 1,
+        "max_interval_ms": 170,
+        "clock_delta": 8181,
+        "verified_save_ms": 168,
+        "save_bytes": 4025621,
+        "save_version": 6601
+      },
+      {
+        "parties": 32,
+        "moves": 1920,
+        "seconds": 13.003,
+        "cpu_one_core_pct": 9.37,
+        "working_set_mib": 151.17,
+        "peak_sample_mib": 151.29,
+        "ticks": 421,
+        "max_script_ms": 2,
+        "max_interval_ms": 214,
+        "clock_delta": 5960,
+        "verified_save_ms": 212,
+        "save_bytes": 4032453,
+        "save_version": 6601
+      },
+      {
+        "parties": 64,
+        "moves": 3904,
+        "seconds": 12.984,
+        "cpu_one_core_pct": 7.82,
+        "working_set_mib": 151.56,
+        "peak_sample_mib": 151.59,
+        "ticks": 470,
+        "max_script_ms": 4,
+        "max_interval_ms": 156,
+        "clock_delta": 4109,
+        "verified_save_ms": 154,
+        "save_bytes": 4046245,
+        "save_version": 6601
+      }
+    ],
+    [
+      {
+        "parties": 0,
+        "moves": 0,
+        "seconds": 13.013,
+        "cpu_one_core_pct": 6.12,
+        "working_set_mib": 150.24,
+        "peak_sample_mib": 151.22,
+        "ticks": 469,
+        "max_script_ms": 1,
+        "max_interval_ms": 156,
+        "clock_delta": 5246,
+        "verified_save_ms": 144,
+        "save_bytes": 4005293,
+        "save_version": 6601
+      },
+      {
+        "parties": 16,
+        "moves": 976,
+        "seconds": 13.053,
+        "cpu_one_core_pct": 6.46,
+        "working_set_mib": 151.3,
+        "peak_sample_mib": 151.38,
+        "ticks": 497,
+        "max_script_ms": 4,
+        "max_interval_ms": 149,
+        "clock_delta": 4104,
+        "verified_save_ms": 145,
+        "save_bytes": 4028509,
+        "save_version": 6601
+      },
+      {
+        "parties": 32,
+        "moves": 1984,
+        "seconds": 13.02,
+        "cpu_one_core_pct": 7.44,
+        "working_set_mib": 151.48,
+        "peak_sample_mib": 151.5,
+        "ticks": 492,
+        "max_script_ms": 1,
+        "max_interval_ms": 154,
+        "clock_delta": 3343,
+        "verified_save_ms": 152,
+        "save_bytes": 4035341,
+        "save_version": 6601
+      },
+      {
+        "parties": 64,
+        "moves": 3840,
+        "seconds": 13.003,
+        "cpu_one_core_pct": 6.61,
+        "working_set_mib": 151.68,
+        "peak_sample_mib": 155.53,
+        "ticks": 460,
+        "max_script_ms": 2,
+        "max_interval_ms": 161,
+        "clock_delta": 4598,
+        "verified_save_ms": 158,
+        "save_bytes": 4049069,
+        "save_version": 6601
+      }
+    ],
+    [
+      {
+        "parties": 0,
+        "moves": 0,
+        "seconds": 12.99,
+        "cpu_one_core_pct": 6.13,
+        "working_set_mib": 150.29,
+        "peak_sample_mib": 151.0,
+        "ticks": 501,
+        "max_script_ms": 2,
+        "max_interval_ms": 142,
+        "clock_delta": 1751,
+        "verified_save_ms": 140,
+        "save_bytes": 4028918,
+        "save_version": 6601
+      },
+      {
+        "parties": 16,
+        "moves": 992,
+        "seconds": 13.008,
+        "cpu_one_core_pct": 7.33,
+        "working_set_mib": 151.09,
+        "peak_sample_mib": 151.09,
+        "ticks": 497,
+        "max_script_ms": 1,
+        "max_interval_ms": 153,
+        "clock_delta": 4212,
+        "verified_save_ms": 151,
+        "save_bytes": 4052134,
+        "save_version": 6601
+      },
+      {
+        "parties": 32,
+        "moves": 1920,
+        "seconds": 13.017,
+        "cpu_one_core_pct": 7.44,
+        "working_set_mib": 151.09,
+        "peak_sample_mib": 151.21,
+        "ticks": 476,
+        "max_script_ms": 2,
+        "max_interval_ms": 156,
+        "clock_delta": 5038,
+        "verified_save_ms": 140,
+        "save_bytes": 4058966,
+        "save_version": 6601
+      },
+      {
+        "parties": 64,
+        "moves": 3904,
+        "seconds": 13.031,
+        "cpu_one_core_pct": 5.76,
+        "working_set_mib": 151.55,
+        "peak_sample_mib": 155.41,
+        "ticks": 471,
+        "max_script_ms": 4,
+        "max_interval_ms": 146,
+        "clock_delta": 4413,
+        "verified_save_ms": 142,
+        "save_bytes": 4072758,
+        "save_version": 6601
+      }
+    ]
+  ],
+  "tunnel": {
+    "scope": "HostTunnel and ClientTunnel, real local UDP, simulated Steam transport, 30 ms RTT, 0 injected loss, 24-byte payload, 100 requests/peer, 10 Hz",
+    "runs": [
+      [
+        {
+          "peers": 16,
+          "echoed": 1600,
+          "seconds": 9.933,
+          "p50_ms": 32.609,
+          "p95_ms": 35.81,
+          "p99_ms": 37.387,
+          "max_ms": 39.09
+        },
+        {
+          "peers": 32,
+          "echoed": 3200,
+          "seconds": 9.94,
+          "p50_ms": 34.11,
+          "p95_ms": 37.752,
+          "p99_ms": 39.002,
+          "max_ms": 42.939
+        },
+        {
+          "peers": 48,
+          "echoed": 4800,
+          "seconds": 9.934,
+          "p50_ms": 35.589,
+          "p95_ms": 39.504,
+          "p99_ms": 40.465,
+          "max_ms": 41.765
+        },
+        {
+          "peers": 64,
+          "echoed": 6400,
+          "seconds": 9.936,
+          "p50_ms": 32.899,
+          "p95_ms": 35.068,
+          "p99_ms": 36.644,
+          "max_ms": 46.621
+        }
+      ],
+      [
+        {
+          "peers": 16,
+          "echoed": 1600,
+          "seconds": 9.935,
+          "p50_ms": 32.805,
+          "p95_ms": 34.59,
+          "p99_ms": 35.027,
+          "max_ms": 37.304
+        },
+        {
+          "peers": 32,
+          "echoed": 3200,
+          "seconds": 9.937,
+          "p50_ms": 32.961,
+          "p95_ms": 36.905,
+          "p99_ms": 39.063,
+          "max_ms": 41.845
+        },
+        {
+          "peers": 48,
+          "echoed": 4800,
+          "seconds": 9.933,
+          "p50_ms": 32.838,
+          "p95_ms": 35.736,
+          "p99_ms": 40.256,
+          "max_ms": 45.63
+        },
+        {
+          "peers": 64,
+          "echoed": 6400,
+          "seconds": 9.935,
+          "p50_ms": 33.569,
+          "p95_ms": 35.995,
+          "p99_ms": 37.358,
+          "max_ms": 43.758
+        }
+      ],
+      [
+        {
+          "peers": 16,
+          "echoed": 1600,
+          "seconds": 9.934,
+          "p50_ms": 32.595,
+          "p95_ms": 34.644,
+          "p99_ms": 35.146,
+          "max_ms": 35.53
+        },
+        {
+          "peers": 32,
+          "echoed": 3200,
+          "seconds": 9.934,
+          "p50_ms": 33.094,
+          "p95_ms": 35.989,
+          "p99_ms": 37.186,
+          "max_ms": 39.205
+        },
+        {
+          "peers": 48,
+          "echoed": 4800,
+          "seconds": 9.935,
+          "p50_ms": 33.511,
+          "p95_ms": 36.181,
+          "p99_ms": 37.26,
+          "max_ms": 41.495
+        },
+        {
+          "peers": 64,
+          "echoed": 6400,
+          "seconds": 9.936,
+          "p50_ms": 33.738,
+          "p95_ms": 36.238,
+          "p99_ms": 37.757,
+          "max_ms": 48.496
+        }
+      ]
+    ]
+  },
+  "scene_ready": {
+    "scope": "WSE2 server-only synthetic scene requests",
+    "samples": [
+      {
+        "label": "field_already_loaded",
+        "bid": 1,
+        "generation": 1,
+        "start_to_ready_ms": 1867.8,
+        "publish_call_ms": 0.5,
+        "publish_return_to_ready_ms": 1867.3,
+        "scene_cpu_ms": 93.8,
+        "working_set_bytes": 202547200,
+        "peak_working_set_bytes": 202547200
+      },
+      {
+        "label": "field_already_loaded",
+        "bid": 2,
+        "generation": 2,
+        "start_to_ready_ms": 1831.2,
+        "publish_call_ms": 0.7,
+        "publish_return_to_ready_ms": 1830.4,
+        "scene_cpu_ms": 46.9,
+        "working_set_bytes": 211034112,
+        "peak_working_set_bytes": 211034112
+      },
+      {
+        "label": "field_already_loaded",
+        "bid": 3,
+        "generation": 3,
+        "start_to_ready_ms": 1875.9,
+        "publish_call_ms": 0.4,
+        "publish_return_to_ready_ms": 1875.5,
+        "scene_cpu_ms": 78.1,
+        "working_set_bytes": 216399872,
+        "peak_working_set_bytes": 216399872
+      },
+      {
+        "label": "tavern_map_load",
+        "bid": 4,
+        "generation": 4,
+        "start_to_ready_ms": 4868.1,
+        "publish_call_ms": 0.5,
+        "publish_return_to_ready_ms": 4867.6,
+        "scene_cpu_ms": 281.2,
+        "working_set_bytes": 189542400,
+        "peak_working_set_bytes": 225464320
+      },
+      {
+        "label": "tavern_reused",
+        "bid": 5,
+        "generation": 5,
+        "start_to_ready_ms": 473.1,
+        "publish_call_ms": 0.5,
+        "publish_return_to_ready_ms": 472.6,
+        "scene_cpu_ms": 46.9,
+        "working_set_bytes": 189542400,
+        "peak_working_set_bytes": 225464320
+      },
+      {
+        "label": "tavern_reused",
+        "bid": 6,
+        "generation": 6,
+        "start_to_ready_ms": 122.3,
+        "publish_call_ms": 1.1,
+        "publish_return_to_ready_ms": 121.3,
+        "scene_cpu_ms": 15.6,
+        "working_set_bytes": 189542400,
+        "peak_working_set_bytes": 225464320
+      },
+      {
+        "label": "siege_map_load",
+        "bid": 7,
+        "generation": 7,
+        "start_to_ready_ms": 3174.6,
+        "publish_call_ms": 0.7,
+        "publish_return_to_ready_ms": 3173.9,
+        "scene_cpu_ms": 328.1,
+        "working_set_bytes": 219045888,
+        "peak_working_set_bytes": 225464320
+      }
+    ],
+    "errors": [],
+    "campaign_process": {
+      "cpu_ms": 4312.5,
+      "working_set_bytes": 157536256,
+      "peak_working_set_bytes": 157536256
+    },
+    "latency": {
+      "field_already_loaded": {
+        "median_ms": 1867.8,
+        "p95_ms": 1875.9,
+        "max_ms": 1875.9
+      },
+      "tavern_reused": {
+        "median_ms": 297.7,
+        "p95_ms": 473.1,
+        "max_ms": 473.1
+      },
+      "siege_map_load": {
+        "median_ms": 3174.6,
+        "p95_ms": 3174.6,
+        "max_ms": 3174.6
+      },
+      "tavern_map_load": {
+        "median_ms": 4868.1,
+        "p95_ms": 4868.1,
+        "max_ms": 4868.1
+      }
+    },
+    "completed": 7,
+    "requested": 7,
+    "uncompleted_rate": 0.0
+  },
+  "recovery": {
+    "checkpoint_and_READY": [
+      3,
+      1,
+      60200
+    ],
+    "test_mode_grant": 0,
+    "paused_ipc_ms": [
+      17.7,
+      120.2,
+      28.3
+    ],
+    "module_save_version": 6601,
+    "durable_END_while_campaign_offline": [
+      4,
+      1,
+      60200
+    ],
+    "same_generation_settled_after_restart": [
+      0,
+      1,
+      0
+    ],
+    "restored_successful_saves": 1,
+    "restored_unconfirmed_checkpoints": 0
+  }
+}

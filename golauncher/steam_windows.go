@@ -538,6 +538,9 @@ func (s *winSteam) ListLobbies() []Lobby {
 		mem := int(int32(s.call("SteamAPI_ISteamMatchmaking_GetNumLobbyMembers", s.mm, uintptr(id))))
 		max := int(int32(s.call("SteamAPI_ISteamMatchmaking_GetLobbyMemberLimit", s.mm, uintptr(id))))
 		s.mu.Unlock()
+		if s.LobbyData(id, lobbyTagKey) != lobbyTagVal {
+			continue
+		}
 		out = append(out, Lobby{
 			LobbyID: id, OwnerID: owner, Members: mem, MaxMembers: max,
 			Name: s.LobbyData(id, "name"), HostName: s.LobbyData(id, "host_name"),

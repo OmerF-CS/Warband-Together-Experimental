@@ -151,12 +151,12 @@ func (a *App) serveDiagnostics(w http.ResponseWriter, r *http.Request) {
 		a.diagnosticRole = a.sessions[len(a.sessions)-1].Role
 	}
 	metricsOnly := r.URL.Query().Get("metrics") == "1"
-	name := "warband-coop-incident.txt"
+	name := "warband-coopx-incident.txt"
 	if hasSession {
-		name = "warband-coop-rapor-" + a.diagnosticRole + "-" + from.Format("20060102-1504") + ".txt"
+		name = "warband-coopx-rapor-" + a.diagnosticRole + "-" + from.Format("20060102-1504") + ".txt"
 	}
 	if metricsOnly {
-		name = strings.Replace(name, "warband-coop-", "warband-coop-metrics-", 1)
+		name = strings.Replace(name, "warband-coopx-", "warband-coopx-metrics-", 1)
 	}
 	w.Header().Set("Content-Disposition", "attachment; filename="+name)
 	role, id, root := a.diagnosticRole, a.diagnosticID, a.root
@@ -167,7 +167,7 @@ func (a *App) serveDiagnostics(w http.ResponseWriter, r *http.Request) {
 	if role == "" {
 		role = "not selected"
 	}
-	fmt.Fprintf(w, "Warband Together %s\nProtocol: %s\nReport ID: %s\nSession: %s\nReport UTC: %s\nRole: %s\nCampaign running: %t\nGame running: %t\n",
+	fmt.Fprintf(w, "Warband Together Experimental X1 %s\nProtocol: %s\nReport ID: %s\nSession: %s\nReport UTC: %s\nRole: %s\nCampaign running: %t\nGame running: %t\n",
 		appVersion, versionTag, newDiagnosticID(), id, time.Now().UTC().Format(time.RFC3339), role, campaign, client)
 	fmt.Fprintln(w, "\nCurrent launcher session")
 	if len(recent) == 0 {
@@ -196,14 +196,14 @@ func (a *App) serveDiagnostics(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintln(w, "\ncampaign, client, scenes: game directory not selected")
 		return
 	}
-	writeDiagnosticSource(w, diagnosticSource{"client", filepath.Join(root, "rgl_log.txt")})
+	writeDiagnosticSource(w, diagnosticSource{"client", filepath.Join(root, clientLogFile)})
 	if role != "host" {
 		fmt.Fprintln(w, "\ncampaign and scenes: not applicable to the local role")
 		return
 	}
-	writeDiagnosticSource(w, diagnosticSource{"campaign", filepath.Join(root, "Logs", "coop_campaign_server.log")})
+	writeDiagnosticSource(w, diagnosticSource{"campaign", filepath.Join(root, "Logs", campaignLogFile)})
 	for slot := 0; slot < battleSlots; slot++ {
-		name := fmt.Sprintf("coop_battle_%d.log", slot)
+		name := battleLogFile(slot)
 		writeDiagnosticSource(w, diagnosticSource{fmt.Sprintf("scene %d", slot), filepath.Join(root, "Logs", name)})
 	}
 }

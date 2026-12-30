@@ -7,7 +7,7 @@ local M = {}
 
 local MAX_MEMO, WIDE, NARROW, SPOTS = 6000, 6, 3, 10
 local SIGNS = {["。"] = true, ["！"] = true, ["？"] = true} -- the end of a sentence in Chinese
-local FOLDERS = {"../../../WSE/CoopCampaign/", "%storage%/"}
+local FOLDERS = {"../../../WSE/CoopCampaignX/", "%storage%/"}
 local english, tables = nil, {}
 local index, memo, memo_count, target = nil, {}, 0, nil
 local short = {} -- line = {text, depth}: such results, for as long as one line is worked on

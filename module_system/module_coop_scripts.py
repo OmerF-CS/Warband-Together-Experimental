@@ -6635,7 +6635,7 @@ coop_scripts = [
   # ===================== SAVAS SUNUCUSU BETIKLERI (mb_warband_wse2_dedicated_x64) =====================
 
   # script_coop_btl_init_slot
-  # Savas sunucusu acilisinda sunucu adindan slot numarasini okur (CoopBattle0..5) ve Lua IPC'yi baslatir.
+  # Savas sunucusu acilisinda sunucu adindan slot numarasini okur (CoopBattleX0..11) ve Lua IPC'yi baslatir.
   ("coop_btl_init_slot", [
     (try_begin),
       (multiplayer_is_server),
@@ -6644,7 +6644,7 @@ coop_scripts = [
       (assign, "$g_coop_btl_slot", -1),
       (try_for_range, ":slot", 0, coop_battle_max_slots),
         (assign, reg1, ":slot"),
-        (str_store_string, s61, "@CoopBattle{reg1}"),
+        (str_store_string, s61, "@CoopBattleX{reg1}"),
         (str_equals, s60, s61, 1),
         (assign, "$g_coop_btl_slot", ":slot"),
       (try_end),

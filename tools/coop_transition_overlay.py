@@ -18,8 +18,8 @@ import time
 
 def latest_client_log(warband_dir):
     patterns = [
-        os.path.join(warband_dir, "rgl_log*.txt"),
-        os.path.join(warband_dir, "Modules", "CoopCampaign", "client", "rgl_log*.txt"),
+        os.path.join(warband_dir, "rgl_coopx_log*.txt"),
+        os.path.join(warband_dir, "Modules", "CoopCampaignX", "client", "rgl_coopx_log*.txt"),
     ]
     files = []
     for pat in patterns:
@@ -112,7 +112,7 @@ class FastTransitionWatcher:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="CoopCampaign hizli gecis izleyici (v18)")
+    parser = argparse.ArgumentParser(description="CoopCampaignX hizli gecis izleyici (v18)")
     parser.add_argument(
         "--warband-dir",
         default=r"C:\Program Files (x86)\Steam\steamapps\common\MountBlade Warband",

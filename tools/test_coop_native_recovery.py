@@ -80,7 +80,7 @@ def state(path):
             return None
 
 
-def fixture_save_version(module_name):
+def fixture_save_path(module_name):
     # Use the same Windows Documents known folder as WSE2.
     folder_id = (ctypes.c_ubyte * 16).from_buffer_copy(
         UUID("FDD39AD0-238F-46AF-ADB4-6C85480369C7").bytes_le)
@@ -91,8 +91,11 @@ def fixture_save_version(module_name):
         documents = Path(ctypes.wstring_at(location.value))
     finally:
         ctypes.windll.ole32.CoTaskMemFree(location)
-    save = documents / "Mount&Blade Warband WSE2" / module_name / "Savegames/sg09.sav"
-    with save.open("rb") as stream:
+    return documents / "Mount&Blade Warband WSE2" / module_name / "Savegames/sg09.sav"
+
+
+def fixture_save_version(module_name):
+    with fixture_save_path(module_name).open("rb") as stream:
         magic, game_version, module_version = struct.unpack("<4sII", stream.read(12))
     if magic != b"WRDR" or game_version != 1174:
         raise RuntimeError("Unexpected save header in the isolated fixture.")
@@ -114,7 +117,7 @@ def main(fixture_module=None, test_world=False):
             raise RuntimeError("Only an isolated native recovery fixture can be reused.")
         if (output / "module.ini").read_bytes() != (ROOT / "module_files/module.ini").read_bytes():
             raise RuntimeError("The recovery fixture's module.ini differs from the current source.")
-    if not (output / "CoopCampaignLauncher.exe").is_file():
+    if not (output / "CoopCampaignXLauncher.exe").is_file():
         raise RuntimeError("Build a new recovery fixture with the console tick helper.")
     runtime = stage / "runtime"
     module_name, module, storage = stage_runtime(output, runtime)
@@ -160,7 +163,7 @@ def main(fixture_module=None, test_world=False):
             evidence["paused_ipc_ms"] = samples
             # The fixture requires a durable active-battle checkpoint before the forced exit.
             # Production deliberately batches autosaves; request the real console save path.
-            request = Path(tempfile.gettempdir()) / f"coop_save_{campaign.pid}"
+            request = Path(tempfile.gettempdir()) / f"coopx_save_{campaign.pid}"
             try:
                 request.write_bytes(b"")
                 log = runtime / "Logs/campaign.txt.log"

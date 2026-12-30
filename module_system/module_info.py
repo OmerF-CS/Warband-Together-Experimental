@@ -1,5 +1,2 @@
-
-# Point export_dir to the folder you will be keeping your module
-# Make sure you use forward slashes (/) and NOT backward slashes (\)
-
-export_dir = "C:/Program Files (x86)/Steam/steamapps/common/MountBlade Warband/Modules/CoopCampaign/"
+# X1 builds only from a staging copy prepared by tools/validate_release.py.
+raise RuntimeError("Use tools/run_all_tests.bat all for an isolated build.")

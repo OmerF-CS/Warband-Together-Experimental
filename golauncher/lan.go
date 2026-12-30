@@ -17,8 +17,8 @@ import (
 
 const (
 	lanPort    = 7238
-	lanAsk     = "WARBAND-TOGETHER-LAN?1"
-	lanAnswer  = "WARBAND-TOGETHER-LAN!1"
+	lanAsk     = "WARBAND-TOGETHER-X1-LAN?1"
+	lanAnswer  = "WARBAND-TOGETHER-X1-LAN!1"
 	lanMax     = 700 // bytes of an answer
 	lanWait    = 900 * time.Millisecond
 	lanQuiet   = 200 * time.Millisecond // one answer for each address in this time
@@ -172,6 +172,9 @@ func askLAN(targets []*net.UDPAddr, wait time.Duration) ([]Lobby, error) {
 				continue
 			}
 			l.Name, l.HostName, l.Version, l.LAN = cleanName(l.Name, 64), cleanName(l.HostName, 64), cleanName(l.Version, 12), true
+			if l.Version != versionTag {
+				continue
+			}
 			seen[l.LobbyID] = true
 			rooms = append(rooms, l)
 		}

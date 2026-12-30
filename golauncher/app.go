@@ -293,7 +293,7 @@ func (a *App) Setup() {
 	ensureClientConfig(a.root, a.log)
 	if exePath, err := os.Executable(); err == nil {
 		if ensureDesktopShortcut(exePath) {
-			a.log("[KURULUM] Masaustu kisayolu olusturuldu (Warband Co-op Campaign.lnk).")
+			a.log("[KURULUM] Masaustu kisayolu olusturuldu (" + desktopShortcutName + ").")
 		}
 	}
 	if e := ensurePatchedClient(a.root); e != "" {
@@ -775,14 +775,16 @@ func (a *App) startCampaign(load bool) (*procHandle, logMark, bool) {
 	apass := a.adminPass
 	a.mu.Unlock()
 	a.useLauncherLanguage()
-	args := []string{"--config-path", `Modules\CoopCampaign\server\server_config.ini`,
-		"-r", `Modules\CoopCampaign\server\campaign.txt`, "--module", modName}
+	campaignCfgRel := filepath.Join("Modules", modName, "server", "server_config.ini")
+	campaignCmdRel := filepath.Join("Modules", modName, "server", "campaign.txt")
+	args := []string{"--config-path", campaignCfgRel,
+		"-r", campaignCmdRel, "--module", modName}
 	if load {
 		args = append(args, "--load-game")
 	}
 	args = append(args, "--save-no", strconv.Itoa(world.Slot))
-	applyAdminPass(a.path(`Modules\CoopCampaign\server\campaign.txt`), apass)
-	archiveLogs(a.root, time.Now(), a.log, "coop_campaign_server.log")
+	applyAdminPass(a.path(campaignCmdRel), apass)
+	archiveLogs(a.root, time.Now(), a.log, campaignLogFile)
 	mark := a.serverLogState()
 	// A new test world is explicitly marked by the local launch configuration.
 	// The campaign persists that flag; loading an old normal save cannot enable it.
@@ -798,6 +800,7 @@ func (a *App) startCampaign(load bool) (*procHandle, logMark, bool) {
 		a.fail("err_save_inspect")
 		return nil, mark, false
 	}
+	cfg = ensureCampaignLogConfig(cfg)
 	file, err := os.CreateTemp(filepath.Dir(a.path(args[1])), "campaign-session-*.ini")
 	if err != nil {
 		a.fail("err_save_inspect")
@@ -1022,7 +1025,7 @@ func (a *App) openHostLobby(roomName, password string) bool {
 }
 
 func (a *App) serverLogState() logMark {
-	p := a.path(filepath.Join("Logs", "coop_campaign_server.log"))
+	p := a.path(filepath.Join("Logs", campaignLogFile))
 	st, err := os.Stat(p)
 	if err != nil {
 		return logMark{}
@@ -1077,7 +1080,7 @@ func (a *App) waitCampaignReady(process *procHandle, mark logMark, loadSave bool
 		if !process.alive() {
 			break
 		}
-		data, err := os.ReadFile(a.path(filepath.Join("Logs", "coop_campaign_server.log")))
+		data, err := os.ReadFile(a.path(filepath.Join("Logs", campaignLogFile)))
 		if err == nil && campaignReady(data, mark, loadSave) {
 			return true, true
 		}
@@ -1163,7 +1166,7 @@ func (a *App) runCampaignTicker(process *procHandle, mark logMark, loadSave bool
 	// WSE2 replaces its console during startup. Wait for the world to initialize
 	// before opening the console input handle.
 	for process.alive() {
-		data, err := os.ReadFile(a.path(filepath.Join("Logs", "coop_campaign_server.log")))
+		data, err := os.ReadFile(a.path(filepath.Join("Logs", campaignLogFile)))
 		if err == nil && bytes.Contains(campaignWorldLog(data, mark, loadSave), []byte("[COOP] HAZIR:")) {
 			break
 		}
@@ -1202,7 +1205,7 @@ func (a *App) startBattleServers() {
 	a.mu.Unlock()
 	names := []string{}
 	for s := 0; s < battleSlots; s++ {
-		names = append(names, fmt.Sprintf("coop_battle_%d.log", s))
+		names = append(names, battleLogFile(s))
 	}
 	archiveLogs(a.root, time.Now(), a.log, names...)
 	_ = os.Remove(a.scenePoolPath())
@@ -1259,17 +1262,17 @@ func (a *App) growScenes() {
 	a.mu.Lock()
 	a.sceneMemoryLow = false
 	a.mu.Unlock()
-	a.logf("[SAVAS] Sahne sunuculari dolmak uzere, CoopBattle_%d aciliyor (istenen %d)", slot, want)
+	a.logf("[SAVAS] Sahne sunuculari dolmak uzere, %s aciliyor (istenen %d)", battleServerName(slot), want)
 	a.launchBattle(slot)
 }
 
 func (a *App) launchBattle(slot int) {
 	if err := prepareServerLogs(a.root); err != nil {
-		a.logf("[GUNLUK] CoopBattle_%d icin Logs hazirlanamadi: %v", slot, err)
+		a.logf("[GUNLUK] %s icin Logs hazirlanamadi: %v", battleServerName(slot), err)
 		return
 	}
 	ensureBattleFiles(a.root, slot, a.log)
-	cmdFile := fmt.Sprintf(`Modules\CoopCampaign\server\battle_%d.txt`, slot)
+	cmdFile := filepath.Join("Modules", modName, "server", fmt.Sprintf("battle_%d.txt", slot))
 	if _, err := os.Stat(a.path(cmdFile)); err != nil {
 		a.logf("[SAVAS] Komut dosyasi yok: %s", cmdFile)
 		return
@@ -1282,11 +1285,11 @@ func (a *App) launchBattle(slot int) {
 	}
 	applyAdminPass(a.path(cmdFile), apass)
 	applyBattleRules(a.path(cmdFile), rules)
-	args := []string{"--config-path", fmt.Sprintf(`Modules\CoopCampaign\server\battle_config_%d.ini`, slot),
+	args := []string{"--config-path", filepath.Join("Modules", modName, "server", fmt.Sprintf("battle_config_%d.ini", slot)),
 		"-r", cmdFile, "--module", modName}
 	cmd, err := startServerProcess(a.path(exe), args, a.root)
 	if err != nil {
-		a.logf("[SAVAS] CoopBattle_%d baslatilamadi: %v", slot, err)
+		a.logf("[SAVAS] %s baslatilamadi: %v", battleServerName(slot), err)
 		return
 	}
 	ph := newProcHandle(cmd)
@@ -1298,7 +1301,7 @@ func (a *App) launchBattle(slot int) {
 		a.battleRetry[slot] = retry
 	}
 	a.mu.Unlock()
-	a.logf("[SAVAS] CoopBattle_%d baslatildi (PID %d, UDP %d)", slot, cmd.Process.Pid, 7241+2*slot)
+	a.logf("[SAVAS] %s baslatildi (PID %d, UDP %d)", battleServerName(slot), cmd.Process.Pid, 7241+2*slot)
 }
 
 func (a *App) checkBattleServers() {
@@ -1324,7 +1327,7 @@ func (a *App) checkBattleServers() {
 	}
 	a.mu.Unlock()
 	for _, s := range dead {
-		a.logf("[SAVAS] CoopBattle_%d kapandi, yeniden baslatiliyor...", s)
+		a.logf("[SAVAS] %s kapandi, yeniden baslatiliyor...", battleServerName(s))
 		a.launchBattle(s)
 	}
 }
@@ -1337,7 +1340,7 @@ func (a *App) stopBattleServers() {
 	for s, c := range cmds {
 		if c.alive() {
 			c.kill()
-			a.logf("[SAVAS] CoopBattle_%d durduruldu", s)
+			a.logf("[SAVAS] %s durduruldu", battleServerName(s))
 		}
 	}
 }
@@ -1362,15 +1365,15 @@ func (a *App) stopServers() {
 
 // saveRequestFile is a mark for the console helper of one campaign server: save the world now.
 func saveRequestFile(pid int) string {
-	return filepath.Join(os.TempDir(), fmt.Sprintf("coop_save_%d", pid))
+	return filepath.Join(os.TempDir(), fmt.Sprintf("coopx_save_%d", pid))
 }
 
 func pauseRequestFile(pid int) string {
-	return filepath.Join(os.TempDir(), fmt.Sprintf("coop_pause_%d", pid))
+	return filepath.Join(os.TempDir(), fmt.Sprintf("coopx_pause_%d", pid))
 }
 
 func resumeRequestFile(pid int) string {
-	return filepath.Join(os.TempDir(), fmt.Sprintf("coop_resume_%d", pid))
+	return filepath.Join(os.TempDir(), fmt.Sprintf("coopx_resume_%d", pid))
 }
 
 var pauseState = regexp.MustCompile(`\[COOP\] PAUSE[ _]STATE: ([01])`)
@@ -1406,7 +1409,7 @@ func newLines(path string, from int64) ([]byte, int64) {
 
 // watchPause: the host can pause the map in the game too (Ctrl+P, camp menu). The button follows the server.
 func (a *App) watchPause(process *procHandle, from int64) {
-	path := a.path(filepath.Join("Logs", "coop_campaign_server.log"))
+	path := a.path(filepath.Join("Logs", campaignLogFile))
 	for {
 		var data []byte
 		data, from = newLines(path, from)
@@ -1521,7 +1524,7 @@ func (a *App) saveBeforeClosing(process *procHandle, slot int) {
 		}
 		result := 0
 		received := waitForSave(process, time.Until(deadline), func() bool {
-			data, err := os.ReadFile(a.path(filepath.Join("Logs", "coop_campaign_server.log")))
+			data, err := os.ReadFile(a.path(filepath.Join("Logs", campaignLogFile)))
 			if err != nil {
 				return false
 			}
@@ -1610,7 +1613,7 @@ func (a *App) RefreshLobbies() {
 	a.setStatus("st_searching", "")
 	ls := []Lobby{}
 	for _, l := range a.steam.ListLobbies() {
-		if l.LobbyID != own {
+		if l.LobbyID != own && l.Version == versionTag {
 			ls = append(ls, l)
 		}
 	}
@@ -1869,7 +1872,7 @@ func (a *App) LaunchGame() string {
 		a.fail("err_wse2_version")
 		return "error"
 	}
-	args := []string{"--config-path", `Modules\CoopCampaign\client\rgl_config.ini`, "--module", modName,
+	args := []string{"--config-path", filepath.Join("Modules", modName, "client", "rgl_config.ini"), "--module", modName,
 		"--no-intro", "--address", "127.0.0.1", "--campaign"}
 	a.useLauncherLanguage()
 	a.mu.Lock()

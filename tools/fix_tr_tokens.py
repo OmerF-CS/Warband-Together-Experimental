@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # Turkce metinlerdeki "UNRECOGNIZED TOKEN <.e>" / "<'nin>" yazilarini temizler: {.e} -> 'e, {'nin} -> 'nin
-# Oyunun ve Native'in dosyalari yalniz okunur. Duzeltilen satirlar Modules\\CoopCampaign\\languages\\tr altina yazilir
+# Oyunun ve Native'in dosyalari yalniz okunur. Duzeltilen satirlar Modules\\CoopCampaignX\\languages\\tr altina yazilir
 # (oyun once bu klasore bakar), bu yuzden Native'den gelen menu, gorev ve diyaloglar da kapsanir.
 # Baslatici (golauncher/files.go, cleanTurkishTexts) ayni isi her acilista kendisi yapar. Bu betik elle denemek icindir:
 #   python fix_tr_tokens.py "C:\\Program Files (x86)\\Steam\\steamapps\\common\\MountBlade Warband"
@@ -32,9 +32,9 @@ def names(folder):
 
 def main():
     root = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join("..", ".."))
-    own = os.path.join(root, "Modules", "CoopCampaign", "languages", "tr")
+    own = os.path.join(root, "Modules", "CoopCampaignX", "languages", "tr")
     sources = [os.path.join(root, "Modules", "Native", "languages", "tr"), os.path.join(root, "languages", "tr")]
-    if not os.path.isdir(os.path.join(root, "Modules", "CoopCampaign")):
+    if not os.path.isdir(os.path.join(root, "Modules", "CoopCampaignX")):
         print("Ana Warband klasorunu arguman olarak verin.")
         return 1
     total = 0

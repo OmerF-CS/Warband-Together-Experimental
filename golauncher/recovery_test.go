@@ -86,7 +86,7 @@ const fakeServer = `mkdir -p Logs
 printf '%s\n' "start $*" >> starts.txt
 n=$(wc -l < starts.txt)
 { echo "run $n"; echo "[COOP] Campaign server world initialized"; echo "[COOP] Kampanya sunucusu kayit yuklendi"
-echo "[COOP] HAZIR: x"; echo "[COOP] Konsol IPC tetigi aktif."; } > Logs/coop_campaign_server.log
+echo "[COOP] HAZIR: x"; echo "[COOP] Konsol IPC tetigi aktif."; } > Logs/coopx_campaign_server.log
 exec sleep 60
 `
 
@@ -136,7 +136,7 @@ func newRecoveryApp(t *testing.T) *App {
 		a.Shutdown()
 		if t.Failed() {
 			b, _ := os.ReadFile(filepath.Join(root, "starts.txt"))
-			c, _ := os.ReadFile(filepath.Join(root, "Logs", "coop_campaign_server.log"))
+			c, _ := os.ReadFile(filepath.Join(root, "Logs", campaignLogFile))
 			t.Log(string(b), string(c))
 			t.Log(strings.Join(a.logLines, "\n"), a.diagnosticLog, a.status)
 		}

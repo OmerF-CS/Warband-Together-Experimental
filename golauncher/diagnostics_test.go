@@ -40,10 +40,10 @@ func TestIncidentExplainsRealStartupFailure(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(root, "Logs"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, "rgl_log.txt"), nil, 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(root, clientLogFile), nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, "Logs", "coop_campaign_server.log"), []byte("ip=198.51.100.4 token=private\n"), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "Logs", campaignLogFile), []byte("ip=198.51.100.4 token=private\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	a := &App{root: root, diagnosticRole: "host", diagnosticID: "test"}
@@ -89,12 +89,12 @@ func TestLocalUIRejectsForeignHostAndOrigin(t *testing.T) {
 }
 
 func TestWorkshopFileAllowlist(t *testing.T) {
-	for _, name := range []string{"../scripts.txt", "steam_api64.dll", "server/backup.sav", "server/secrets.ini", "WSE2/file.exe", "languages/../z_coop.csv", "languages/xx/z_coop.csv", "de/z_coop.csv"} {
+	for _, name := range []string{"../scripts.txt", "steam_api64.dll", "CoopCampaignLauncher.exe", "server/backup.sav", "server/secrets.ini", "WSE2/file.exe", "languages/../z_coop.csv", "languages/xx/z_coop.csv", "de/z_coop.csv"} {
 		if validWorkshopPath(name) {
 			t.Errorf("accepted unexpected Workshop file %q", name)
 		}
 	}
-	for _, name := range []string{"scripts.txt", "map.txt", "lua/coop/battle_ipc.lua", "languages/tr/strings.csv", "languages/cns/z_coop.csv", "languages/ru/z_coop.csv"} {
+	for _, name := range []string{"scripts.txt", "map.txt", launcherExeName, "lua/coop/battle_ipc.lua", "languages/tr/strings.csv", "languages/cns/z_coop.csv", "languages/ru/z_coop.csv"} {
 		if !validWorkshopPath(name) {
 			t.Errorf("rejected Workshop file %q", name)
 		}
@@ -111,7 +111,7 @@ func TestConnectionMeasurementRedactsUnexpectedFields(t *testing.T) {
 }
 
 func TestClientLogCursorSkipsOldHandlesPartialAndTruncatedLogs(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "rgl_log.txt")
+	path := filepath.Join(t.TempDir(), clientLogFile)
 	line := "[COOP-LINK] stage=104 conn=3 slot=-1 bid=0 gen=0 kind=0 t_ms=111 code=0\n"
 	if err := os.WriteFile(path, []byte(line), 0600); err != nil {
 		t.Fatal(err)
@@ -153,7 +153,7 @@ func TestClientLogCursorSkipsOldHandlesPartialAndTruncatedLogs(t *testing.T) {
 func TestMeasurementReportOmitsRawSessionLines(t *testing.T) {
 	root := t.TempDir()
 	t.Setenv("APPDATA", filepath.Join(root, "appdata"))
-	path := filepath.Join(root, "rgl_log.txt")
+	path := filepath.Join(root, clientLogFile)
 	raw := "14:15:00 - [COOP] username=PrivateName ip=198.51.100.2\n" +
 		"14:15:01 - [COOP-LINK] stage=104 conn=3 slot=-1 bid=0 gen=0 kind=0 t_ms=1234 code=0\n"
 	if err := os.WriteFile(path, []byte(raw), 0600); err != nil {

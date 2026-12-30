@@ -13,7 +13,7 @@ import threading
 import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-MOD_DIR = os.path.join(ROOT, "..", "Modules", "CoopCampaign")
+MOD_DIR = os.path.join(ROOT, "..", "Modules", "CoopCampaignX")
 MIGRATION_SQL = os.path.join(ROOT, "module_files", "server", "migrations", "001_v17_fsm_txlog.sql")
 CONST_PY = os.path.join(ROOT, "module_system", "module_coop_constants.py")
 SCRIPTS_TXT = os.path.join(MOD_DIR, "scripts.txt")

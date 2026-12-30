@@ -23,8 +23,48 @@ import (
 	"unicode/utf8"
 )
 
-const modName = "CoopCampaign"
-const campaignSaveVersion = 1601
+const modName = "CoopCampaignX"
+const campaignSaveVersion = 6601
+
+const (
+	launcherExeName        = "CoopCampaignXLauncher.exe"
+	settingsFolderName     = "WarbandCoopCampaignX"
+	desktopShortcutName    = "Warband Together Experimental X1.lnk"
+	protocolVersion        = 66
+	manifestChannel        = "experimental"
+	campaignLogFile        = "coopx_campaign_server.log"
+	campaignLogPrefix      = "coopx_campaign_server"
+	battleLogPrefix        = "coopx_battle_"
+	battleServerNamePrefix = "CoopBattleX"
+	clientLogFile          = "rgl_coopx_log.txt"
+	clientLogGlob          = "rgl_coopx_log_*.txt"
+)
+
+type moduleManifest struct {
+	Protocol      int               `json:"protocol"`
+	Channel       string            `json:"channel"`
+	Files         map[string]string `json:"files"`
+	Compatibility string            `json:"compatibility_id"`
+}
+
+func parseModuleManifest(raw []byte) (moduleManifest, error) {
+	var m moduleManifest
+	if err := json.Unmarshal(raw, &m); err != nil {
+		return moduleManifest{}, err
+	}
+	if m.Protocol != protocolVersion || m.Channel != manifestChannel {
+		return moduleManifest{}, fmt.Errorf("unexpected module manifest")
+	}
+	return m, nil
+}
+
+func battleLogFile(slot int) string {
+	return fmt.Sprintf("%s%d.log", battleLogPrefix, slot)
+}
+
+func battleServerName(slot int) string {
+	return fmt.Sprintf("%s%d", battleServerNamePrefix, slot)
+}
 
 // Compiled data and scripts used by the campaign save layout and checkpoint logic.
 // Common compiled gameplay data and server IPC. Local language and user config are excluded.
@@ -72,10 +112,8 @@ func prepareLocalNativeMap(root string) error {
 	if err != nil {
 		return err
 	}
-	var manifest struct {
-		Files map[string]string `json:"files"`
-	}
-	if err := json.Unmarshal(data, &manifest); err != nil {
+	manifest, err := parseModuleManifest(data)
+	if err != nil {
 		return err
 	}
 	source := filepath.Join(root, "Modules", "Native", "map.txt")
@@ -120,7 +158,7 @@ func isWarbandRoot(p string) bool {
 	return warbandRootProblem(p) == ""
 }
 
-// findWarbandRoot: once programin kendi konumundan yukari (Modules\CoopCampaign\...), sonra
+// findWarbandRoot: once programin kendi konumundan yukari (Modules\CoopCampaignX\...), sonra
 // Steam kutuphaneleri (Workshop klasorunden calisiyorsa).
 func findWarbandRoot(exeDir string) string {
 	p := exeDir
@@ -194,7 +232,7 @@ func fileSHA256(path string) string {
 	return hex.EncodeToString(h[:])
 }
 
-// syncModule: program Modules\CoopCampaign disinda (Workshop klasorunde) calisiyorsa
+// syncModule: program Modules\CoopCampaignX disinda (Workshop klasorunde) calisiyorsa
 // modulu oraya kopyalar. SHA-256 ile icerik degisikligini yakalar (Workshop eski timestamp biraksa da gunceller).
 func syncModule(srcDir, dstDir string, log func(string)) (int, error) {
 	return syncModuleFiles(srcDir, dstDir, nil, log)
@@ -210,14 +248,8 @@ func syncWorkshopModule(srcDir, dstDir string, log func(string)) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	var manifest struct {
-		Protocol int               `json:"protocol"`
-		Files    map[string]string `json:"files"`
-	}
-	if err := json.Unmarshal(raw, &manifest); err != nil {
-		return 0, err
-	}
-	if fmt.Sprintf("v%d", manifest.Protocol) != versionTag || len(manifest.Files) > 96 {
+	manifest, err := parseModuleManifest(raw)
+	if err != nil || len(manifest.Files) > 96 {
 		return 0, fmt.Errorf("unexpected Workshop manifest")
 	}
 	for _, name := range campaignModuleFiles {
@@ -287,7 +319,7 @@ func validWorkshopPath(name string) bool {
 		return slices.Contains(gameLanguages, lang)
 	}
 	switch name {
-	case "module.ini", "module_config.ini", "CoopCampaignLauncher.exe",
+	case "module.ini", "module_config.ini", launcherExeName,
 		"client/rgl_config.ini", "languages/tr/game_menus.csv", "languages/tr/quick_strings.csv", "languages/tr/strings.csv",
 		"lua/main.lua", "lua/coop/battle_ipc.lua", "lua/coop/text.lua", "server/campaign.txt", "server/server_config.ini",
 		"server/battle_0.txt", "server/battle_1.txt", "server/battle_config_0.ini", "server/battle_config_1.ini",
@@ -522,7 +554,7 @@ func copyMissingTree(src, dst string) int {
 			return os.MkdirAll(target, 0o755)
 		}
 		if _, e := os.Stat(target); e == nil {
-			return nil // mevcut CoopCampaign dosyasini ezme
+			return nil // mevcut CoopCampaignX dosyasini ezme
 		}
 		if copyFile(path, target) == nil {
 			added++
@@ -544,6 +576,8 @@ func ensureClientConfig(root string, log func(string)) {
 	b, err := os.ReadFile(cfgPath)
 	if err != nil {
 		var sb strings.Builder
+		sb.WriteString("[Log]\r\n")
+		sb.WriteString("sLogPath=" + clientLogFile + "\r\n\r\n")
 		sb.WriteString("[Network]\r\n")
 		for _, kv := range required {
 			sb.WriteString(kv[0] + "=" + kv[1] + "\r\n")
@@ -571,9 +605,23 @@ func ensureClientConfig(root string, log func(string)) {
 			t = strings.TrimRight(t, "\r\n") + "\r\n[Network]\r\n" + kv[0] + "=" + kv[1] + "\r\n"
 		}
 	}
+	logRe := regexp.MustCompile(`(?m)^sLogPath=[^\r\n]*`)
+	if logRe.MatchString(t) {
+		t = logRe.ReplaceAllString(t, "sLogPath="+clientLogFile)
+	} else if idx := strings.Index(t, "[Log]"); idx >= 0 {
+		eol := strings.Index(t[idx:], "\n")
+		if eol < 0 {
+			t += "\r\nsLogPath=" + clientLogFile + "\r\n"
+		} else {
+			pos := idx + eol + 1
+			t = t[:pos] + "sLogPath=" + clientLogFile + "\r\n" + t[pos:]
+		}
+	} else {
+		t = strings.TrimRight(t, "\r\n") + "\r\n[Log]\r\nsLogPath=" + clientLogFile + "\r\n"
+	}
 	if t != orig {
 		_ = os.WriteFile(cfgPath, []byte(t), 0o644)
-		log("[KURULUM] client\\rgl_config.ini zorunlu [Network] satirlari dogrulandi.")
+		log("[KURULUM] client\\rgl_config.ini zorunlu [Network] ve [Log] satirlari dogrulandi.")
 	}
 }
 
@@ -624,18 +672,18 @@ func copyTree(src, dst string) {
 const (
 	origSHA    = "deee000a11e534acbc8d768896b3dbb8df14041759568c51b14f8317748bfeda"
 	patchedSHA = "78b59e1eb584a36886b02a182f426e62d9dc34437d226d6307de84f792c12d70"
-	clientExe  = "mb_warband_wse2_x64_coop5.exe"
+	clientExe  = "mb_warband_wse2_x64_coopx.exe"
 	origExe    = "mb_warband_wse2_x64.exe"
 	serverExe  = "mb_warband_wse2_dedicated_campaign_x64.exe"
 	battleExe  = "mb_warband_wse2_dedicated_x64.exe"
 
-	patchedServerExe = "mb_warband_wse2_dedicated_campaign_x64_coop.exe"
+	patchedServerExe = "mb_warband_wse2_dedicated_campaign_x64_coopx.exe"
 	serverOrigSHA    = "fb06a2a39de838f699f30236194d62d313f3803dfc23439b319d470cec505000"
 	serverPatchedSHA = "113f671aaeddb03691ea09bdd8797c9c02c6144434e6b69da407eb39636acf4d"
 	serverLeaveSHA   = "6501e03567a6f83a6c88aa8edff4ceb2af4b11f31eed1f3da8ae5f28b60951b3" // serverLeavePatches, v56
 	serverSaveSHA    = "dc8fc99b3e229ed277f8b4c1d1eef828c521eaf9d238cfe823a23f84a3f14628" // serverSavePatches, v31
 	serverPaceSHA    = "64b766bd0b7ada7789384c7a8b24190f7cdd515bd20b62ccb858ac9c4a22504f" // serverPacePatches, v31
-	patchedBattleExe = "mb_warband_wse2_dedicated_x64_coop.exe"
+	patchedBattleExe = "mb_warband_wse2_dedicated_x64_coopx.exe"
 	battleOrigSHA    = "ae9bcf66b39e1f22c322f16ab365608da0def5fb1bca29cb8fc0ba116fb2faa3"
 	battlePatchedSHA = "7b12ff2519bdca06da5b71235dec4b84d690f3312cae9aa027ad1bad77027fbc"
 	serverCrashSHA   = "57bf6c11305444fe0c2fa688fbd41ee844b4c360e08925ec770523be12b57b20" // serverCrashPatches alone
@@ -957,7 +1005,7 @@ func settingsDir() string {
 	if d == "" {
 		d, _ = os.UserConfigDir()
 	}
-	return filepath.Join(d, "WarbandCoopCampaign")
+	return filepath.Join(d, settingsFolderName)
 }
 
 // launcherLanguage: the language of Windows for somebody who has not picked one yet.
@@ -985,7 +1033,7 @@ func loadSettings(root string) Settings {
 		s.Lang = "tr"
 	}
 	if s.Worlds == nil {
-		s.Worlds = []World{{Name: "CoopCampaign", Slot: 0}}
+		s.Worlds = []World{{Name: modName, Slot: 0}}
 	}
 	if len(s.Worlds) > maxWorlds {
 		s.Worlds = s.Worlds[:maxWorlds]
@@ -1017,7 +1065,7 @@ func commonDocumentsDirs() []string {
 		filepath.Join(home, "OneDrive", "Documents"), filepath.Join(home, "OneDrive", "Belgeler"))
 }
 
-// worldSaveFiles: <Belgeler>\Mount&Blade Warband*\CoopCampaign\Savegames\sgNN.sav
+// worldSaveFiles: <Belgeler>\Mount&Blade Warband*\CoopCampaignX\Savegames\sgNN.sav
 func worldSaveFiles(root string, slot int) ([]string, error) {
 	dirs := []string{}
 	for _, base := range append(documentsDirs(), root) {
@@ -1130,12 +1178,8 @@ func campaignCompatibility(dir string) string {
 	if err != nil {
 		return ""
 	}
-	var manifest struct {
-		Protocol      int               `json:"protocol"`
-		Files         map[string]string `json:"files"`
-		Compatibility string            `json:"compatibility_id"`
-	}
-	if json.Unmarshal(data, &manifest) != nil || fmt.Sprintf("v%d", manifest.Protocol) != versionTag {
+	manifest, err := parseModuleManifest(data)
+	if err != nil {
 		return ""
 	}
 	for _, name := range campaignModuleFiles {
@@ -1272,11 +1316,24 @@ func applyAdminPass(path, pass string) {
 	_ = os.WriteFile(path, []byte(t), 0o644)
 }
 
-// ensureBattleFiles: battle_N.txt / battle_config_N.ini yoksa slot 0'inkilerden uretir; varsa iMaxFrameRate=60 uygular
+func ensureCampaignLogConfig(data []byte) []byte {
+	re := regexp.MustCompile(`(?m)^sLogPath=[^\r\n]*`)
+	want := "sLogPath=Logs/" + campaignLogFile
+	if re.Match(data) {
+		return re.ReplaceAll(data, []byte(want))
+	}
+	return data
+}
+
+// ensureBattleFiles: battle_N.txt / battle_config_N.ini yoksa slot 0'inkilerden uretir; varsa iMaxFrameRate=60, sLogPath ve sunucu adini uygular
 func ensureBattleFiles(root string, slot int, log func(string)) {
 	sdir := filepath.Join(root, "Modules", modName, "server")
 	port := 7241 + 2*slot
 	fpsRe := regexp.MustCompile(`(?m)^iMaxFrameRate=\d+`)
+	nameRe := regexp.MustCompile(`(?m)^set_server_name[ \t]+\S+`)
+	logRe := regexp.MustCompile(`(?m)^sLogPath=[^\r\n]*`)
+	wantName := "set_server_name " + battleServerName(slot)
+	wantLog := "sLogPath=Logs/" + battleLogFile(slot)
 	for _, pr := range [][2]string{{fmt.Sprintf("battle_%d.txt", slot), "battle_0.txt"},
 		{fmt.Sprintf("battle_config_%d.ini", slot), "battle_config_0.ini"}} {
 		dst := filepath.Join(sdir, pr[0])
@@ -1284,18 +1341,21 @@ func ensureBattleFiles(root string, slot int, log func(string)) {
 			if strings.HasSuffix(pr[0], ".ini") {
 				if eb, rerr := os.ReadFile(dst); rerr == nil {
 					et := string(eb)
-					if nt := fpsRe.ReplaceAllString(et, "iMaxFrameRate=60"); nt != et {
+					nt := fpsRe.ReplaceAllString(et, "iMaxFrameRate=60")
+					nt = logRe.ReplaceAllString(nt, wantLog)
+					if nt != et {
 						_ = os.WriteFile(dst, []byte(nt), 0o644)
 					}
 				}
 			} else if strings.HasSuffix(pr[0], ".txt") {
 				if eb, rerr := os.ReadFile(dst); rerr == nil {
 					et := string(eb)
-					if !strings.Contains(et, "set_melee_friendly_fire") {
-						nt := regexp.MustCompile(`(?m)^start\b`).ReplaceAllString(et, "set_melee_friendly_fire 0\r\nset_friendly_fire_damage_friend_ratio 0\r\nset_friendly_fire_damage_self_ratio 0\r\nstart")
-						if nt != et {
-							_ = os.WriteFile(dst, []byte(nt), 0o644)
-						}
+					nt := nameRe.ReplaceAllString(et, wantName)
+					if !strings.Contains(nt, "set_melee_friendly_fire") {
+						nt = regexp.MustCompile(`(?m)^start\b`).ReplaceAllString(nt, "set_melee_friendly_fire 0\r\nset_friendly_fire_damage_friend_ratio 0\r\nset_friendly_fire_damage_self_ratio 0\r\nstart")
+					}
+					if nt != et {
+						_ = os.WriteFile(dst, []byte(nt), 0o644)
 					}
 				}
 			}
@@ -1307,10 +1367,10 @@ func ensureBattleFiles(root string, slot int, log func(string)) {
 		}
 		t := string(b)
 		t = regexp.MustCompile(`(?m)^set_port\s+\d+`).ReplaceAllString(t, fmt.Sprintf("set_port %d", port))
-		t = regexp.MustCompile(`(?m)^set_server_name\s+\S+`).ReplaceAllString(t, fmt.Sprintf("set_server_name CoopBattle%d", slot))
+		t = nameRe.ReplaceAllString(t, wantName)
 		t = regexp.MustCompile(`(?m)^iServerPort=\d+`).ReplaceAllString(t, fmt.Sprintf("iServerPort=%d", port))
 		t = fpsRe.ReplaceAllString(t, "iMaxFrameRate=60")
-		t = regexp.MustCompile(`(?m)^sLogPath=.*$`).ReplaceAllString(t, fmt.Sprintf("sLogPath=Logs/coop_battle_%d.log", slot))
+		t = logRe.ReplaceAllString(t, wantLog)
 		if os.WriteFile(dst, []byte(t), 0o644) == nil {
 			log(fmt.Sprintf("[SAVAS] %s olusturuldu (port %d).", pr[0], port))
 		}

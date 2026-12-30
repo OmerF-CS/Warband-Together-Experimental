@@ -6,8 +6,8 @@ package main
 const (
 	appIDWarband    = 48700
 	lobbyTagKey     = "coop_app"
-	lobbyTagVal     = "WARBAND_COOP_V1"
-	versionTag      = "v66"
+	lobbyTagVal     = "WARBAND_COOP_X1"
+	versionTag      = "x1"
 	lobbyTypePublic = 2
 )
 

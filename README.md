@@ -1,19 +1,21 @@
-# Mount & Blade: Warband — Warband Together (Co-op Campaign Mod, v66)
+# Warband Together Experimental X1
 
-A cooperative multiplayer campaign mod for **Mount & Blade: Warband** powered by **WSE2 1.1.5.8** — featuring a shared Calradia world map, persistent characters, a dedicated battle/siege server pool, real-time map speed control, and a privacy-first Steam SDR relay launcher.
+X1 is a separate experimental build based on [Warband Together v66](https://github.com/OmerF-CS/Warband-Together/commit/44f0d1a6b8503072c7161f6657ec280c2f6f4b83). It has its own module, launcher, saves, lobby discovery and local build. No Experimental Steam Workshop item has been published.
 
-- **Steam Workshop:** https://steamcommunity.com/sharedfiles/filedetails/?id=3856770358
-- **Controls, Map Speed & Features Guide (9 Languages):** [docs/CONTROLS_AND_FEATURES.md](docs/CONTROLS_AND_FEATURES.md)
-- **Discord (Bug Reports & Community):** https://discord.gg/uDBuCU4fqW
+**Start a new X1 world.** Do not copy stable saves or install over the stable module. X1 keeps the 16-player limit, the Native world simulation and the host's scene servers. The 32–64 workloads are simulations. Hosting scenes on guests is future work.
+
+- [X1 test report (Turkish)](docs/X1_TEST_RAPORU.md)
+- [Inherited controls](docs/CONTROLS_AND_FEATURES.md)
+- [Protocol and X1 identity](docs/PROTOCOL.md)
 
 > **Creator:** OmerF-CS  
 > **License:** [CC BY-NC-SA 4.0](LICENSE) — Free to use, share, and adapt for non-commercial projects and mods as long as you credit **OmerF-CS** and link back to this repository. Commercial use requires prior written permission.
 
 ---
 
-## Highlights (v66)
+## Features inherited from v66
 
-- **Shared Calradia Campaign Map:** Players roam the same live world simultaneously with persistent parties, inventories, companions, enterprises, fiefs, diplomacy, and kingdoms — supporting up to 16 online slots (tested with 2–4 players so far) and up to 64 registered characters per world via a validated in-save archive (`module_coop_v60.py`).
+- **Shared Calradia Campaign Map:** Players roam the same live world simultaneously with persistent parties, inventories, companions, enterprises, fiefs, diplomacy, and kingdoms — supporting up to 16 online slots and up to 64 registered characters per world via a validated in-save archive (`module_coop_v60.py`).
 - **Real Map Speed Control:** Keys `0` (pause), `1` (1x), `2` (2x), and `3` (3x) above the letters keep parties, days, and wages synchronized across host and guests, automatically returning to `1x` whenever any player enters a battle, tavern, or castle (`module_coop_v61.py`).
 - **Flexible Character Starts & World Modes:** Begin as an adventurer (with Native starting attribute/skill/weapon points), take over a king's throne or a lord's fiefs and army, or spawn beside a friend on the map (`module_coop_v58.py`). Choose between Native Calradia, **Chaos** (all 22 towns as separate warring kingdoms, `module_coop_v56.py`), or **Six Kingdoms at War**.
 - **Native Encounters & Shared Quests:** Lords, kings, and bandits only join a battle from nearby, parties have to meet on the map to talk or fight, NPCs talk as in Native, shared battle quests count for every player who holds them, and brawls in taverns and villages are fought on the spot with friends able to help (`module_coop_battle.py`).
@@ -35,33 +37,18 @@ A cooperative multiplayer campaign mod for **Mount & Blade: Warband** powered by
 | `tools/` | Build, validation (`validate_release.py`), localization generator (`make_languages.py`), and automated Python/Lua/WSE2 test suites |
 | `docs/` | Protocol specification (`PROTOCOL.md`), changelog (`CHANGELOG.md`), Native feature matrix, and combat architecture docs |
 
-*(Compiled module `.txt` outputs, `map.txt`, WSE2 executables, `CoopCampaignLauncher.exe`, saves, and logs are excluded from Git — playable builds are distributed via the Steam Workshop.)*
+Compiled output, local game assets, test worlds, logs and packages stay outside Git.
 
----
+## Building and testing on Windows
 
-## Building from Source
+Use a separate checkout of the experimental branch. Install Python 2.7 for Module System, Python 3.10+ for validation, Go 1.24+, Warband 1.174 and WSE2 1.1.5.8. With Python 3 on PATH, run the following from the repository root in PowerShell.
 
-### Requirements
-- Mount & Blade: Warband (`v1.174`) + **WSE2 1.1.5.8**
-- Python 2.7 (for the Warband Module System compiler) + Python 3.10+ (for build/test tools)
-- Go 1.24+ (for `golauncher/`)
+    $env:WARBAND_DIR = 'C:\Program Files (x86)\Steam\steamapps\common\MountBlade Warband'
+    .\tools\run_all_tests.bat all --with-runtime
 
-### Steps
-1. Set `export_dir` in `module_system/module_info.py` to your Warband `Modules/CoopCampaign/` directory.
-2. Compile the Module System:
-   ```bat
-   cd module_system
-   build_module.bat
-   ```
-3. Build the Go launcher (public build without developer cheat menu):
-   ```bat
-   cd golauncher
-   go build -trimpath -ldflags="-H=windowsgui" -o CoopCampaignLauncher.exe .
-   ```
-   *(For local developer/test builds with the test-world cheat menu enabled, add `-X main.testBuild=1` to `-ldflags`.)*
-4. Copy `module_files/` into your target module directory (or run `python tools/validate_release.py all` to build and verify an isolated release candidate).
+Set PYTHON27 to the Python 2.7 executable if it is outside the standard user installation. The build copies the pinned variable seed, rewrites the export directory only in staging, verifies the generated IDs, builds the launcher and validates the local ZIP under build/release-*. The runtime smoke test uses fresh module names and test saves. Legacy scripts for direct deployment, cleanup and packaging are disabled.
 
----
+The local package uses CoopCampaignXLauncher.exe. Its destination is Modules/CoopCampaignX. The launcher reads settings from %APPDATA%/WarbandCoopCampaignX. Run only one edition at a time because game ports are shared. The WSE2 game language preference is common to the engine. Do not use the stable Workshop item for this build.
 
 ## Porting to Other Mods
 

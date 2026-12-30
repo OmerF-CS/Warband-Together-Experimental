@@ -100,7 +100,7 @@ def main(baseline):
     stage = ROOT / "build" / ("p0.1-native-recovery-" + datetime.now().strftime("%Y%m%d-%H%M%S-%f"))
     stage.mkdir()
     output, _ = build(stage, python27(), prepare=prepare, variable_seed=baseline / "variables.txt")
-    shutil.copyfile(baseline / "CoopCampaignLauncher.exe", output / "CoopCampaignLauncher.exe")
+    shutil.copyfile(baseline / "CoopCampaignXLauncher.exe", output / "CoopCampaignXLauncher.exe")
     runtime = stage / "runtime"
     module_name, module, storage = stage_runtime(output, runtime)
     database = storage / "coop_battle_ipc.db"

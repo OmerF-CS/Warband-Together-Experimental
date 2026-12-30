@@ -120,11 +120,7 @@ func TestCampaignModuleRejectsPartialInstallation(t *testing.T) {
 		}
 		hashes[name] = fileSHA256(path)
 	}
-	var protocol int
-	if _, err := fmt.Sscanf(versionTag, "v%d", &protocol); err != nil {
-		t.Fatal(err)
-	}
-	manifest, err := json.Marshal(map[string]any{"protocol": protocol, "files": hashes})
+	manifest, err := json.Marshal(map[string]any{"protocol": protocolVersion, "channel": manifestChannel, "files": hashes})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -402,7 +398,7 @@ func TestTurkishSuffixTokens(t *testing.T) {
 	}
 	game := put("languages/tr/quests.csv", "\ufeffqst_a|{s1}{.e} mektup\r\nqst_b|düz\r\n")
 	native := put("Modules/Native/languages/tr/quests.csv", "qst_c|{s2}{'nin} işi\r\n")
-	own := put("Modules/CoopCampaign/languages/tr/quests.csv", "qst_c|bizim\r\n")
+	own := put("Modules/"+modName+"/languages/tr/quests.csv", "qst_c|bizim\r\n")
 	for i := 0; i < 2; i++ {
 		cleanTurkishTexts(root, func(string) {})
 		if got, _ := os.ReadFile(own); string(got) != "qst_c|bizim\r\nqst_a|{s1}'e mektup\r\n" {
@@ -598,9 +594,7 @@ func TestIncompleteDownloadIsNamed(t *testing.T) {
 		}
 		files[name] = fileSHA256(path)
 	}
-	var protocol int
-	_, _ = fmt.Sscanf(versionTag, "v%d", &protocol)
-	raw, _ := json.Marshal(map[string]any{"protocol": protocol, "files": files})
+	raw, _ := json.Marshal(map[string]any{"protocol": protocolVersion, "channel": manifestChannel, "files": files})
 	_ = os.WriteFile(filepath.Join(src, "build-manifest.json"), raw, 0o644)
 	_ = os.Remove(filepath.Join(src, "scripts.txt"))
 	_, err := syncWorkshopModule(src, dst, func(string) {})

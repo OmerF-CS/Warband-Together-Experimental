@@ -6,7 +6,7 @@
 from module_skills import skills as _native_skills
 
 # Surum bilgileri
-coop_mod_version      = 1
+coop_mod_version      = 6601  # Experimental X1 HELLO
 coop_protocol_version = 66
 
 # Oyuncu havuzu (trp_coop_player_00 .. _15 ve p_coop_player_00 .. _15)

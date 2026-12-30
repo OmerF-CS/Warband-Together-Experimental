@@ -14,7 +14,7 @@ import (
 
 // The servers write their lines in the language of the host. The game of a guest who plays in another language
 // recognises such a line and says it in his own (module_files/lua/coop/text.lua). For that it needs the texts of
-// both languages in a folder that the Lua of WSE2 may read: WSE\CoopCampaign\coop_text_<code>.txt.
+// both languages in a folder that the Lua of WSE2 may read: WSE\CoopCampaignX\coop_text_<code>.txt.
 
 // textKeys: the texts a server can send. Talks of Native (dlga_) are lines of our own there (str_coop_dt_).
 var textKeys = []string{"str_", "qstr_", "menu_", "mno_", "trp_", "p_", "fac_", "itm_", "pt_", "qst_", "skl_"}

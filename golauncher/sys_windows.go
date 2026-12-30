@@ -202,15 +202,16 @@ func steamRoots() []string {
 	return out
 }
 
-// ensureDesktopShortcut: masaustunde "Warband Co-op Campaign.lnk" yoksa mevcut calisan baslatici .exe'sine kisayol olusturur
+// ensureDesktopShortcut: masaustunde desktopShortcutName yoksa mevcut calisan baslatici .exe'sine kisayol olusturur
 func ensureDesktopShortcut(targetExe string) bool {
 	if targetExe == "" {
 		return false
 	}
 	ps := fmt.Sprintf(
-		`$d=[Environment]::GetFolderPath('Desktop'); $lnk=Join-Path $d 'Warband Co-op Campaign.lnk'; `+
+		`$d=[Environment]::GetFolderPath('Desktop'); $lnk=Join-Path $d '%s'; `+
 			`if(-not (Test-Path $lnk)){ $w=New-Object -ComObject WScript.Shell; $s=$w.CreateShortcut($lnk); `+
 			`$s.TargetPath='%s'; $s.WorkingDirectory='%s'; $s.Save(); Write-Output 'CREATED' }`,
+		strings.ReplaceAll(desktopShortcutName, "'", "''"),
 		strings.ReplaceAll(targetExe, "'", "''"),
 		strings.ReplaceAll(filepath.Dir(targetExe), "'", "''"),
 	)
